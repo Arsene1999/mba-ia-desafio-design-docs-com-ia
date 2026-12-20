@@ -26,7 +26,7 @@ A plataforma passa a avisar os clientes B2B, por webhook de saída, quando o sta
 | Público | Necessidade | Cenário de uso | Origem |
 |---|---|---|---|
 | Clientes B2B integradores | Saber da mudança de status sem polling | Recebem o aviso só dos status que escolheram | [09:00], [09:33] Marcos |
-| Desenvolvedores dos clientes | Confiar no aviso e tratar repetições | Validam a assinatura, deduplicam pelo id do evento e identificam qual cadastro recebeu | [09:19] Sofia, [09:25] Diego, [09:45] Sofia |
+| Desenvolvedores dos clientes | Confiar no aviso e tratar repetições | Validam a assinatura, deduplicam pelo id do evento e identificam qual cadastro recebeu | [09:19] Sofia, [09:25] Diego, [09:44] Sofia |
 | Usuários autenticados da plataforma | Configurar webhooks pela API | Mantêm webhooks, rotacionam a secret e consultam entregas | [09:32] Marcos, [09:33] Bruno, [09:34] Marcos |
 | Administradores (ADMIN) | Recuperar eventos não entregues | Reprocessam um evento da DLQ, com registro de quem fez | [09:18] Diego, [09:36] Larissa, Sofia |
 | Segurança | Aprovar assinatura e secrets antes do deploy | Revisa o código de HMAC e de geração de secret | [09:46] Sofia |

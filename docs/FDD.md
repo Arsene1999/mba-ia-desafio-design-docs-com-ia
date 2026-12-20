@@ -235,7 +235,7 @@ Tudo sob `/api/v1` (`app.ts:67`), com JWT (`auth.middleware.ts:27`) e camelCase.
 | `X-Event-Id` | UUID do evento | [09:25] Diego |
 | `X-Signature` | `sha256=<hex>`; na rotação, duas assinaturas separadas por vírgula | [09:22] Sofia; formato (proposto) |
 | `X-Timestamp` | Momento do envio, ISO 8601 | [09:44] Diego |
-| `X-Webhook-Id` | id do endpoint | [09:45] Sofia |
+| `X-Webhook-Id` | id do endpoint | [09:44] Sofia |
 
 Corpo em snake_case, como na reunião ([09:43] Diego), sem os itens do pedido:
 ```json
@@ -321,7 +321,7 @@ As subclasses novas ficam em `src/modules/webhooks/webhook.errors.ts`.
 Há Pino (`logger/index.ts:13`) e `X-Request-Id` (`request-logger.middleware.ts:6-8`). Não há biblioteca de métricas nem de tracing, e nenhuma é adicionada.
 
 ### Métricas
-Emitidas como eventos de log, mais o snapshot `webhook_worker_stats` a cada 60s (proposto).
+Todas (proposto): emitidas como eventos de log, mais o snapshot `webhook_worker_stats` a cada 60s.
 
 | Métrica | Tipo | Alerta sugerido |
 |---|---|---|
@@ -333,15 +333,15 @@ Emitidas como eventos de log, mais o snapshot `webhook_worker_stats` a cada 60s 
 ### Logs
 | Evento | Nível | Campos |
 |---|---|---|
-| `webhook_delivery_succeeded` / `_failed` | info / warn | `eventId`, `webhookId`, `orderId`, `attempt` |
-| `webhook_dead_lettered` | error | `eventId`, `reason` |
+| `webhook_delivery_succeeded` / `_failed` (proposto) | info / warn | `eventId`, `webhookId`, `orderId`, `attempt` |
+| `webhook_dead_lettered` (proposto) | error | `eventId`, `reason` |
 | `webhook_dead_letter_replayed` | info | `replayedById` ([09:36]) |
 
 Nunca logar a secret nem a assinatura: acrescentar `*.secret*` e `*.signature` aos `redactPaths` (`logger/index.ts:4-11`).
 
 ### Tracing
 - Correlação por identificadores, sem tracing distribuído (proposto).
-- O `X-Request-Id` da mudança de status é gravado em `webhook_outbox.request_id`.
+- O `X-Request-Id` da mudança de status é gravado em `webhook_outbox.request_id` (proposto).
 - O `event_id` liga outbox, entregas, DLQ, logs e o `X-Event-Id` enviado.
 
 ## 9. Dependências e compatibilidade
@@ -402,6 +402,6 @@ Nunca logar a secret nem a assinatura: acrescentar `*.secret*` e `*.signature` a
 | FDD-RISK-03 | Escalada para ADMIN | Alta | Alto | Corrigir `auth.schemas.ts:7` antes do deploy | RFC-RISK-03 |
 | FDD-RISK-04 | Cliente vê webhooks de outro | Alta | Alto | Não expor o CRUD a clientes até RFC-QA-08 | RFC-RISK-04 |
 | FDD-RISK-05 | Timestamp não assinado | Média | Médio | Signer isolado; ajuste se a Sofia aprovar | RFC-RISK-05 |
-| FDD-RISK-06 | Perda da chave de cifra | Baixa | Alto | Chave em cofre, com backup | Este FDD |
+| FDD-RISK-06 | Perda da chave de cifra | Baixa | Alto | Chave em cofre, com backup | (proposto): cifra da secret, seção 9 |
 | FDD-RISK-07 | DNS rebinding | Média | Médio | Revalidar o IP no envio | Lacuna do diagnóstico |
 | FDD-RISK-08 | Tabelas sem limite | Alta | Médio | Gauges; arquivamento futuro | [09:08] Diego |
