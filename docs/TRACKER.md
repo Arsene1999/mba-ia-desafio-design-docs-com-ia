@@ -1,12 +1,12 @@
 # Tracker de Rastreabilidade
 
-Cada linha liga um item de PRD, RFC, ADRs ou FDD à sua origem na reunião (`TRANSCRICAO`, com `[hh:mm] Nome`) ou no código (`CODIGO`, com o caminho do arquivo). Itens marcados "(proposto)" apontam para a fala ou o arquivo que motivou a proposta. Todos os timestamps foram conferidos no `TRANSCRICAO.md` e todos os caminhos no repositório.
+Cada linha liga um item de PRD, RFC, ADRs ou FDD à sua origem na reunião (`TRANSCRICAO`, com `[hh:mm] Nome`) ou no código (`CODIGO`, com o caminho do arquivo). Itens marcados "(proposto)" apontam para a fala ou o arquivo que motivou a proposta. Quando o documento cita uma origem explícita, a Localização é a mesma. Quando cita só um ADR ou um ID (critérios de aceite, objetivos do FDD), a Localização é a fala que sustenta aquele ADR ou requisito. Todos os timestamps foram conferidos no `TRANSCRICAO.md` e todos os caminhos no repositório.
 
 ## Cobertura
 
 | Documento | Itens identificáveis | Itens no Tracker | Cobertura |
 |---|---|---|---|
-| `docs/PRD.md` | 74 | 74 | 100% |
+| `docs/PRD.md` | 81 | 81 | 100% |
 | `docs/RFC.md` | 38 | 38 | 100% |
 | `docs/adrs/ADR-001-outbox-no-mysql.md` | 13 | 13 | 100% |
 | `docs/adrs/ADR-002-worker-separado-em-polling.md` | 9 | 9 | 100% |
@@ -17,9 +17,9 @@ Cada linha liga um item de PRD, RFC, ADRs ou FDD à sua origem na reunião (`TRA
 | `docs/adrs/ADR-007-contrato-do-evento-payload-e-headers.md` | 8 | 8 | 100% |
 | `docs/adrs/ADR-008-reuso-dos-padroes-do-projeto.md` | 16 | 16 | 100% |
 | `docs/FDD.md` | 102 | 102 | 100% |
-| **Total** | **287** | **287** | **100%** |
+| **Total** | **294** | **294** | **100%** |
 
-223 das 287 linhas (77.7%) têm Fonte = `TRANSCRICAO`; 64 têm Fonte = `CODIGO`.
+230 das 294 linhas (78,2%) têm Fonte = `TRANSCRICAO`; 64 têm Fonte = `CODIGO`.
 
 ## Tabela de rastreabilidade
 
@@ -27,7 +27,7 @@ Cada linha liga um item de PRD, RFC, ADRs ou FDD à sua origem na reunião (`TRA
 |---|---|---|---|---|---|
 | PRD-OBJ-01 | docs/PRD.md | Objetivo | Entrega ao cliente em menos de 10 s, sem retry | TRANSCRICAO | [09:02] Marcos; [09:10] Larissa |
 | PRD-OBJ-02 | docs/PRD.md | Objetivo | Zero mudanças de status sem evento registrado | TRANSCRICAO | [09:40] Bruno |
-| PRD-OBJ-03 | docs/PRD.md | Objetivo | Tentativas cobrem cerca de 15 h de cliente fora do ar | TRANSCRICAO | [09:17] Diego; [09:17] Larissa |
+| PRD-OBJ-03 | docs/PRD.md | Objetivo | Indisponibilidade de até cerca de 15 h recuperada sem replay manual | TRANSCRICAO | [09:17] Diego; [09:17] Larissa |
 | PRD-OBJ-04 | docs/PRD.md | Proposta | 3 de 3 clientes solicitantes integrados (proposto) | TRANSCRICAO | [09:00] Marcos |
 | PRD-OBJ-05 | docs/PRD.md | Objetivo | Entrega em 3 sprints com revisão de segurança de 2 dias úteis | TRANSCRICAO | [09:47] Larissa; [09:46] Sofia |
 | PRD-OBJ-06 | docs/PRD.md | Proposta | Redução do polling dos clientes sobre linha de base (proposto) | TRANSCRICAO | [09:00] Marcos |
@@ -54,12 +54,12 @@ Cada linha liga um item de PRD, RFC, ADRs ou FDD à sua origem na reunião (`TRA
 | PRD-FR-14 | docs/PRD.md | Requisito Funcional | Retry em 5 tentativas: 1m, 5m, 30m, 2h, 12h | TRANSCRICAO | [09:17] Diego; [09:17] Larissa |
 | PRD-FR-15 | docs/PRD.md | Requisito Funcional | Eventos esgotados vão para DLQ com payload, motivo e horário | TRANSCRICAO | [09:17] Larissa; [09:18] Diego |
 | PRD-FR-16 | docs/PRD.md | Requisito Funcional | ADMIN reprocessa evento da DLQ, com registro de quem fez | TRANSCRICAO | [09:18] Diego; [09:36] Larissa; [09:36] Sofia |
-| PRD-NFR-01 | docs/PRD.md | Requisito Não Funcional | Leitura dos eventos pendentes a cada 2 s | TRANSCRICAO | [09:10] Larissa; [09:10] Marcos |
+| PRD-NFR-01 | docs/PRD.md | Requisito Não Funcional | Espera de até 2 s entre a mudança de status e o início do envio | TRANSCRICAO | [09:10] Marcos; [09:10] Larissa |
 | PRD-NFR-02 | docs/PRD.md | Requisito Não Funcional | Mudança de status e registro do evento são atômicos | TRANSCRICAO | [09:40] Bruno; [09:41] Diego |
-| PRD-NFR-03 | docs/PRD.md | Requisito Não Funcional | Garantia de entrega at-least-once | TRANSCRICAO | [09:24] Diego; [09:26] Larissa |
-| PRD-NFR-04 | docs/PRD.md | Requisito Não Funcional | Ordem garantida só por pedido, sem ordem global | TRANSCRICAO | [09:12] Diego; [09:13] Larissa |
+| PRD-NFR-03 | docs/PRD.md | Requisito Não Funcional | Todo aviso entregue ao menos uma vez; repetições possíveis | TRANSCRICAO | [09:24] Diego; [09:26] Larissa |
+| PRD-NFR-04 | docs/PRD.md | Requisito Não Funcional | Avisos do mesmo pedido na ordem das mudanças; sem ordem entre pedidos | TRANSCRICAO | [09:12] Diego; [09:13] Larissa |
 | PRD-NFR-05 | docs/PRD.md | Requisito Não Funcional | Timeout de 10 s por chamada conta como falha | TRANSCRICAO | [09:42] Sofia; [09:42] Diego |
-| PRD-NFR-06 | docs/PRD.md | Requisito Não Funcional | Envio em processo separado da API | TRANSCRICAO | [09:11] Diego |
+| PRD-NFR-06 | docs/PRD.md | Requisito Não Funcional | Reinício da API não interrompe nem perde envios | TRANSCRICAO | [09:11] Diego |
 | PRD-NFR-07 | docs/PRD.md | Requisito Não Funcional | URL do webhook só https | TRANSCRICAO | [09:23] Sofia |
 | PRD-NFR-08 | docs/PRD.md | Requisito Não Funcional | Uma secret por webhook, nunca global | TRANSCRICAO | [09:21] Sofia |
 | PRD-NFR-09 | docs/PRD.md | Requisito Não Funcional | Replay só ADMIN; configuração aberta a autenticados por enquanto | TRANSCRICAO | [09:36] Larissa; [09:37] Sofia |
@@ -80,13 +80,13 @@ Cada linha liga um item de PRD, RFC, ADRs ou FDD à sua origem na reunião (`TRA
 | PRD-DEP-06 | docs/PRD.md | Dependência | Corrigir o registro público que aceita o papel ADMIN | CODIGO | src/modules/auth/auth.schemas.ts; src/modules/auth/auth.routes.ts |
 | PRD-DEP-07 | docs/PRD.md | Proposta | Listagem da DLQ para o ADMIN achar o evento (proposto) | TRANSCRICAO | [09:35] Diego |
 | PRD-DEP-08 | docs/PRD.md | Dependência | Cliente expõe https, valida assinatura e deduplica | TRANSCRICAO | [09:23] Sofia; [09:25] Diego |
-| PRD-RISK-01 | docs/PRD.md | Risco | Perda do cliente para o concorrente por atraso | TRANSCRICAO | [09:00] Marcos |
-| PRD-RISK-02 | docs/PRD.md | Risco | Prazo pedido incompatível com a estimativa | TRANSCRICAO | [09:45] Marcos; [09:47] Larissa |
-| PRD-RISK-03 | docs/PRD.md | Risco | Cliente que não deduplica processa o aviso duas vezes | TRANSCRICAO | [09:25] Sofia |
+| PRD-RISK-01 | docs/PRD.md | Risco | Perda do cliente para o concorrente por atraso | TRANSCRICAO | [09:00] Marcos; [09:49] Marcos |
+| PRD-RISK-02 | docs/PRD.md | Risco | Prazo pedido (fim de novembro) menor que a estimativa de 3 sprints | TRANSCRICAO | [09:45] Marcos; [09:46] Sofia; [09:47] Larissa |
+| PRD-RISK-03 | docs/PRD.md | Risco | Cliente que não deduplica processa o aviso duas vezes | TRANSCRICAO | [09:25] Sofia; [09:26] Marcos |
 | PRD-RISK-04 | docs/PRD.md | Risco | Eventos parados na DLQ sem aviso, com email adiado | TRANSCRICAO | [09:18] Diego; [09:37] Larissa |
-| PRD-RISK-05 | docs/PRD.md | Risco | Evento em retry atrasa os seguintes do mesmo pedido | TRANSCRICAO | [09:12] Diego; [09:17] Diego |
-| PRD-RISK-06 | docs/PRD.md | Risco | Qualquer pessoa obtém o papel ADMIN | CODIGO | src/modules/auth/auth.schemas.ts; src/modules/auth/auth.routes.ts |
-| PRD-RISK-07 | docs/PRD.md | Risco | Um cliente vê ou altera webhooks de outro | TRANSCRICAO | [09:37] Sofia; [09:32] Marcos |
+| PRD-RISK-05 | docs/PRD.md | Risco | Aviso em nova tentativa atrasa em até 12 h os seguintes do mesmo pedido | TRANSCRICAO | [09:13] Larissa; [09:17] Larissa |
+| PRD-RISK-06 | docs/PRD.md | Risco | Qualquer pessoa se cadastra como ADMIN e reprocessa a DLQ | CODIGO | src/modules/auth/auth.schemas.ts |
+| PRD-RISK-07 | docs/PRD.md | Risco | Usuário vê ou altera webhooks, secrets e entregas de outro cliente | TRANSCRICAO | [09:37] Sofia |
 | PRD-CA-01 | docs/PRD.md | Critério de Aceite | Aviso chega em menos de 10 s ao webhook interessado | TRANSCRICAO | [09:02] Marcos |
 | PRD-CA-02 | docs/PRD.md | Critério de Aceite | Sem webhook interessado, nada é enviado | TRANSCRICAO | [09:34] Bruno |
 | PRD-CA-03 | docs/PRD.md | Critério de Aceite | Cadastro com URL https devolve a secret | TRANSCRICAO | [09:31] Marcos; [09:23] Sofia |
@@ -99,6 +99,13 @@ Cada linha liga um item de PRD, RFC, ADRs ou FDD à sua origem na reunião (`TRA
 | PRD-CA-10 | docs/PRD.md | Critério de Aceite | Tentativas esgotadas levam o evento à DLQ com motivo | TRANSCRICAO | [09:17] Larissa; [09:18] Diego |
 | PRD-CA-11 | docs/PRD.md | Critério de Aceite | Replay por ADMIN registra o autor; outro papel é recusado | TRANSCRICAO | [09:36] Larissa; [09:36] Sofia |
 | PRD-CA-12 | docs/PRD.md | Critério de Aceite | Falha ao registrar o evento impede a mudança de status | TRANSCRICAO | [09:40] Bruno |
+| PRD-VAL-01 | docs/PRD.md | Validação | Testes automatizados cobrindo os requisitos e critérios | TRANSCRICAO | [09:46] Larissa |
+| PRD-VAL-02 | docs/PRD.md | Validação | Testes ponta a ponta da mudança de status ao aviso | TRANSCRICAO | [09:46] Larissa |
+| PRD-VAL-03 | docs/PRD.md | Validação | Revisão de segurança antes do deploy | TRANSCRICAO | [09:46] Sofia |
+| PRD-VAL-04 | docs/PRD.md | Validação | Revisão do design antes de codar | TRANSCRICAO | [09:50] Larissa |
+| PRD-VAL-05 | docs/PRD.md | Proposta | Acompanhar a integração dos três solicitantes (proposto) | TRANSCRICAO | [09:49] Marcos |
+| PRD-VAL-06 | docs/PRD.md | Proposta | Logs e alertas em produção para as metas (proposto) | TRANSCRICAO | [09:02] Marcos; [09:17] Diego |
+| PRD-VAL-07 | docs/PRD.md | Proposta | Linha de base do polling antes do lançamento (proposto) | TRANSCRICAO | [09:00] Marcos |
 | RFC-CTX-01 | docs/RFC.md | Contexto | Clientes B2B pedem notificação em vez de polling | TRANSCRICAO | [09:00] Marcos |
 | RFC-CTX-02 | docs/RFC.md | Requisito Não Funcional | Abaixo de 10 s já é tempo real para os clientes | TRANSCRICAO | [09:02] Marcos |
 | RFC-CTX-03 | docs/RFC.md | Restrição | Fluxo só de saída | TRANSCRICAO | [09:03] Sofia |
@@ -134,8 +141,8 @@ Cada linha liga um item de PRD, RFC, ADRs ou FDD à sua origem na reunião (`TRA
 | RFC-RISK-01 | docs/RFC.md | Risco | Backoff de até 12 h trava ou quebra a ordem do pedido | TRANSCRICAO | [09:13] Larissa; [09:17] Diego |
 | RFC-RISK-02 | docs/RFC.md | Risco | Prazo pedido inconsistente com três sprints e revisão | TRANSCRICAO | [09:00] Marcos; [09:45] Marcos; [09:47] Larissa |
 | RFC-RISK-03 | docs/RFC.md | Risco | Registro público aceita role ADMIN, anulando a restrição do replay | CODIGO | src/modules/auth/auth.routes.ts; src/modules/auth/auth.schemas.ts |
-| RFC-RISK-04 | docs/RFC.md | Risco | Usuário de um cliente acessa webhooks de outro | TRANSCRICAO | [09:37] Sofia |
-| RFC-RISK-05 | docs/RFC.md | Risco | Timestamp não assinado permite reenviar request capturado | TRANSCRICAO | [09:44] Diego |
+| RFC-RISK-04 | docs/RFC.md | Risco | Usuário de um cliente acessa webhooks de outro | TRANSCRICAO | [09:32] Marcos; [09:37] Sofia |
+| RFC-RISK-05 | docs/RFC.md | Risco | Timestamp não assinado permite reenviar request capturado | TRANSCRICAO | [09:22] Sofia; [09:44] Diego |
 | RFC-RISK-06 | docs/RFC.md | Risco | Falha na gravação da outbox impede a mudança de status | TRANSCRICAO | [09:24] Larissa; [09:40] Bruno |
 | ADR-001 | docs/adrs/ADR-001-outbox-no-mysql.md | Decisão | Outbox no MySQL, na mesma transação do changeStatus | TRANSCRICAO | [09:06] Diego; [09:08] Larissa; [09:41] Diego |
 | ADR-001-COD-01 | docs/adrs/ADR-001-outbox-no-mysql.md | Contexto | changeStatus roda em $transaction e recebe tx | CODIGO | src/modules/orders/order.service.ts |
@@ -308,7 +315,7 @@ Cada linha liga um item de PRD, RFC, ADRs ou FDD à sua origem na reunião (`TRA
 | FDD-RISK-02 | docs/FDD.md | Risco | Prazo curto | TRANSCRICAO | [09:45] Marcos; [09:47] Larissa |
 | FDD-RISK-03 | docs/FDD.md | Risco | Escalada para ADMIN pelo registro público | CODIGO | src/modules/auth/auth.schemas.ts |
 | FDD-RISK-04 | docs/FDD.md | Risco | Cliente vê webhooks de outro | TRANSCRICAO | [09:37] Sofia |
-| FDD-RISK-05 | docs/FDD.md | Risco | Timestamp não assinado | TRANSCRICAO | [09:44] Diego |
+| FDD-RISK-05 | docs/FDD.md | Risco | Timestamp não assinado | TRANSCRICAO | [09:22] Sofia; [09:44] Diego |
 | FDD-RISK-06 | docs/FDD.md | Proposta | Perda da chave de cifra das secrets (proposto) | TRANSCRICAO | [09:21] Sofia |
-| FDD-RISK-07 | docs/FDD.md | Risco | DNS rebinding contorna a exigência de https | TRANSCRICAO | [09:23] Sofia |
+| FDD-RISK-07 | docs/FDD.md | Proposta | DNS rebinding contorna o https; revalidar o IP no envio (proposto) | TRANSCRICAO | [09:23] Sofia |
 | FDD-RISK-08 | docs/FDD.md | Risco | Tabelas crescem sem limite | TRANSCRICAO | [09:08] Diego |

@@ -121,8 +121,8 @@ A plataforma passa a avisar os clientes B2B, por webhook de saída, quando o sta
 | PRD-DEP-03 | Confirmação do prazo com a Atlas | Interna | Meta de prazo indefinida | [09:47] Marcos |
 | PRD-DEP-04 | Mudança no fluxo de status do time de Pedidos | Interna | Nenhum evento nasce | [09:40] Bruno; FDD-INT-01 |
 | PRD-DEP-05 | Novo processo de envio para operar | Interna | Nenhum aviso sai | [09:11] Diego, [09:11] Larissa |
-| PRD-DEP-06 | Corrigir o registro público que aceita o papel ADMIN | Interna | A restrição do replay não protege | `src/modules/auth/auth.schemas.ts:7`; RFC-RISK-03 |
-| PRD-DEP-07 | Listagem da DLQ para o ADMIN achar o evento | Interna | Replay inviável na prática | FDD-CONTRATO-09 (proposto) |
+| PRD-DEP-06 | Corrigir o registro público que aceita o papel ADMIN | Interna | A restrição do replay não protege | `src/modules/auth/auth.routes.ts`, `src/modules/auth/auth.schemas.ts:7`; RFC-RISK-03 |
+| PRD-DEP-07 | Listagem da DLQ para o ADMIN achar o evento | Interna | Replay inviável na prática | Replay em [09:35] Diego; listagem em FDD-CONTRATO-09 (proposto) |
 | PRD-DEP-08 | Cliente expõe endpoint https, valida a assinatura e deduplica | Externa | Avisos rejeitados ou duplicados | [09:23] Sofia, [09:25] Diego |
 
 ## 10. Riscos e mitigação
@@ -156,12 +156,12 @@ A plataforma passa a avisar os clientes B2B, por webhook de saída, quando o sta
 
 ## 12. Estratégia de testes e validação
 
-| Validação | O que prova | Quando | Responsável | Origem |
-|---|---|---|---|---|
-| Testes automatizados (FDD-CA-01 a FDD-CA-12) | PRD-FR-01 a PRD-FR-16, PRD-CA-01 a PRD-CA-12 | Em cada sprint | Engenharia | [FDD](./FDD.md), seção 11 |
-| Testes ponta a ponta, da mudança de status ao aviso | PRD-CA-01, PRD-CA-12 | Com a integração no fluxo de pedidos | Engenharia | [09:46] Larissa |
-| Revisão de segurança | PRD-FR-03, PRD-FR-08, PRD-FR-10 | ≥ 2 dias úteis antes do deploy | Sofia | [09:46] Sofia |
-| Revisão do design | Coerência entre PRD, RFC e FDD | Antes de codar | Larissa, Bruno, Diego | [09:50] Larissa |
-| Acompanhamento dos três solicitantes | PRD-OBJ-04 | Após o deploy | Marcos | (proposto) |
-| Logs e alertas em produção (FDD, seção 8) | PRD-OBJ-01 a PRD-OBJ-03 | Contínuo após o deploy | Engenharia | (proposto) |
-| Linha de base do polling | PRD-OBJ-06 | Antes do lançamento | Produto | (proposto) |
+| ID | Validação | O que prova | Quando | Responsável | Origem |
+|---|---|---|---|---|---|
+| PRD-VAL-01 | Testes automatizados (FDD-CA-01 a FDD-CA-12) | PRD-FR-01 a PRD-FR-16, PRD-CA-01 a PRD-CA-12 | Em cada sprint | Engenharia | [09:46] Larissa; [FDD](./FDD.md), seção 11 |
+| PRD-VAL-02 | Testes ponta a ponta, da mudança de status ao aviso | PRD-CA-01, PRD-CA-12 | Com a integração no fluxo de pedidos | Engenharia | [09:46] Larissa |
+| PRD-VAL-03 | Revisão de segurança | PRD-FR-03, PRD-FR-08, PRD-FR-10 | ≥ 2 dias úteis antes do deploy | Sofia | [09:46] Sofia |
+| PRD-VAL-04 | Revisão do design | Coerência entre PRD, RFC e FDD | Antes de codar | Larissa, Bruno, Diego | [09:50] Larissa |
+| PRD-VAL-05 | Acompanhamento dos três solicitantes | PRD-OBJ-04 | Após o deploy | Marcos | (proposto); [09:49] Marcos atualiza os clientes |
+| PRD-VAL-06 | Logs e alertas em produção (FDD, seção 8) | PRD-OBJ-01 a PRD-OBJ-03 | Contínuo após o deploy | Engenharia | (proposto); metas de [09:02] Marcos e [09:17] Diego |
+| PRD-VAL-07 | Linha de base do polling | PRD-OBJ-06 | Antes do lançamento | Produto | (proposto); polling citado em [09:00] Marcos |

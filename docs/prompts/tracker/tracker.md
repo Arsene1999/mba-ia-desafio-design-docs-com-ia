@@ -1,6 +1,6 @@
 ---
 prompt: tracker
-versao: 1.1.0
+versao: 1.2.0
 data: 2026-12-20
 ---
 **Fonte da reunião:** leia na íntegra o resumo @docs/prompts/first_interactions/transcricao-resumo.md. Só leia o `TRANSCRICAO.md` inteiro se o resumo não existir; nesse caso, avise no início da resposta que usou a transcrição.
@@ -40,7 +40,8 @@ Trabalhe em **duas fases** e **pare entre elas** para eu revisar.
 
 - **ID:** único em toda a tabela. Use o ID que o documento já dá ao item (`PRD-FR-NN`, `RFC-ALT-NN`, `FDD-CONTRATO-NN`, `ADR-NNN` etc.). Para itens que o documento não numera, use os IDs derivados da tabela abaixo, sempre na ordem em que o item aparece no documento.
 - **Documento:** caminho do arquivo a partir da raiz (`docs/PRD.md`, `docs/RFC.md`, `docs/FDD.md`, `docs/adrs/ADR-NNN-titulo.md`).
-- **Tipo:** um destes valores: `Requisito Funcional`, `Requisito Não Funcional`, `Objetivo`, `Decisão`, `Alternativa Descartada`, `Fora de Escopo`, `Restrição`, `Trade-off`, `Questão em Aberto`, `Risco`, `Dependência`, `Contrato`, `Erro`, `Fluxo`, `Integração`, `Critério de Aceite`, `Contradição`, `Contexto`, `Observabilidade`, `Proposta`. Use `Contexto` para motivação, problema e descrição do código atual; `Observabilidade` para métricas, logs e tracing; `Proposta` para todo item marcado "(proposto)", qualquer que seja a natureza dele.
+- **Tipo:** um destes valores: `Requisito Funcional`, `Requisito Não Funcional`, `Objetivo`, `Decisão`, `Alternativa Descartada`, `Fora de Escopo`, `Restrição`, `Trade-off`, `Questão em Aberto`, `Risco`, `Dependência`, `Contrato`, `Erro`, `Fluxo`, `Integração`, `Critério de Aceite`, `Contradição`, `Contexto`, `Observabilidade`, `Validação`, `Proposta`. Use `Contexto` para motivação, problema e descrição do código atual; `Observabilidade` para métricas, logs e tracing; `Proposta` para todo item marcado "(proposto)", qualquer que seja a natureza dele.
+- **Coerência com o documento:** quando a linha do item no documento cita uma origem explícita (fala ou caminho de código), a Localização usa exatamente essa origem. Se divergirem, corrija o documento ou a linha antes de seguir: o Tracker não pode "consertar" sozinho uma origem que o documento não mostra. Quando o documento cita só um ADR ou um ID (critérios de aceite, objetivos derivados), a Localização é a fala que sustenta aquele ADR ou requisito.
 - **Conteúdo (resumo):** uma linha, no máximo 15 palavras, fiel ao documento. Itens marcados "(proposto)" no documento terminam com "(proposto)".
 - **Fonte:** só `TRANSCRICAO` ou `CODIGO`, em maiúsculas, sem outro valor.
 - **Localização:**
@@ -137,6 +138,8 @@ Ao terminar, me devolva:
 2. Uma checagem item a item, contra os critérios de aceite do Tracker no enunciado e as regras deste prompt, com os números calculados por script ou contagem sobre o arquivo (não estimados):
 
    - [ ] `docs/TRACKER.md` existe e a tabela tem exatamente as colunas `ID | Documento | Tipo | Conteúdo (resumo) | Fonte | Localização`
+
+   - [ ] Toda linha cuja origem o documento cita explicitamente tem a mesma Localização do documento (diga quantas linhas conferiu e quantas divergências corrigiu)
 
    - [ ] Pelo menos 80% dos itens identificáveis têm linha (diga o total e o percentual por documento)
 

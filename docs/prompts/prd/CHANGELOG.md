@@ -10,6 +10,12 @@ O prompt segue versionamento semântico:
 
 Ao alterar o prompt, suba o campo `versao` no cabeçalho de `prd.md` e registre a mudança aqui, a mais recente no topo.
 
+## [1.2.0] - 2026-12-20
+
+### Alterado
+
+- **Estratégia de testes com IDs:** as linhas ganham `PRD-VAL-NN`, para o Tracker rastreá-las. Sem ID, a seção ficava fora da cobertura do Tracker.
+
 ## [1.1.0] - 2026-12-20
 
 Revisão crítica do `docs/PRD.md` gerado na 1.0.0, que tinha passado na autochecagem mas tinha problemas de profundidade.

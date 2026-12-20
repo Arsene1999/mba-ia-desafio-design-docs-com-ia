@@ -10,6 +10,13 @@ O prompt segue versionamento semântico:
 
 Ao alterar o prompt, suba o campo `versao` no cabeçalho de `tracker.md` e registre a mudança aqui, a mais recente no topo.
 
+## [1.2.0] - 2026-12-20
+
+### Adicionado
+
+- **Coerência com o documento:** a checagem cruzada entre Tracker e documentos achou linhas em que o Tracker tinha timestamps e o documento citava "lacuna do diagnóstico" ou "tensão entre ADRs". O Tracker tinha resolvido a origem sozinho, e o leitor do documento não via de onde o item vinha. A Localização passa a ser igual à origem explícita do documento, e a autochecagem conta as divergências.
+- **Tipo `Validação`:** para as linhas da estratégia de testes do PRD, que passaram a ter ID (`PRD-VAL-NN`).
+
 ## [1.1.0] - 2026-12-20
 
 ### Alterado

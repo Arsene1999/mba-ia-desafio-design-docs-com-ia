@@ -1,6 +1,6 @@
 ---
 prompt: prd
-versao: 1.1.0
+versao: 1.2.0
 data: 2026-12-20
 ---
 **Fonte da reunião:** leia na íntegra o resumo @docs/prompts/first_interactions/transcricao-resumo.md. Só leia o `TRANSCRICAO.md` se o resumo não existir; nesse caso, avise no início da resposta que usou a transcrição. Nos dois casos, as citações usam o `[hh:mm] Nome` original da fala.
@@ -156,9 +156,9 @@ Crie `docs/PRD.md`, substituindo o conteúdo provisório. Siga **exatamente** es
 | PRD-CA-01 | <comportamento observável pelo público> | PRD-FR-NN | `FDD-CA-NN` |
 
 ## 12. Estratégia de testes e validação
-| Validação | O que prova | Quando | Responsável | Origem |
-|---|---|---|---|---|
-| <testes automatizados (`FDD-CA-NN`), revisões exigidas na reunião, validação com o público, acompanhamento das métricas> | <IDs `PRD-FR`, `PRD-CA` ou `PRD-OBJ`> | <momento> | <papel ou pessoa da reunião> | `[hh:mm] Nome` ou "(proposto)" |
+| ID | Validação | O que prova | Quando | Responsável | Origem |
+|---|---|---|---|---|---|
+| PRD-VAL-01 | <testes automatizados (`FDD-CA-NN`), revisões exigidas na reunião, validação com o público, acompanhamento das métricas> | <IDs `PRD-FR`, `PRD-CA` ou `PRD-OBJ`> | <momento> | <papel ou pessoa da reunião> | `[hh:mm] Nome` ou "(proposto)" |
 ````
 
 ### Limites por seção
@@ -187,7 +187,7 @@ Crie `docs/PRD.md`, substituindo o conteúdo provisório. Siga **exatamente** es
 - **Links:** relativos a partir de `docs/` (`./RFC.md`, `./FDD.md`, `./adrs/ADR-NNN-titulo.md`). Confirme que cada arquivo linkado existe.
 - **Citações:** cada fala é citada no formato `[hh:mm] Nome`, um colchete por falante: sem intervalos (`[hh:mm–hh:mm]`), sem dois nomes num colchete (`[hh:mm] A, B`) e sem timestamp sem nome. Agrupamentos do resumo da reunião são desfeitos na fala exata de cada pessoa.
 - **Rastreabilidade:** toda linha de tabela tem origem: `[hh:mm] Nome`, `arquivo:linha`, link de ADR, ID do RFC ou do FDD, ou a marca "(proposto)". Sem origem, remova.
-- **IDs estáveis:** use `PRD-OBJ-NN`, `PRD-OOS-NN`, `PRD-FR-NN`, `PRD-NFR-NN`, `PRD-DEC-NN`, `PRD-DEP-NN`, `PRD-RISK-NN` e `PRD-CA-NN`. O Tracker vai referenciar esses IDs.
+- **IDs estáveis:** use `PRD-OBJ-NN`, `PRD-OOS-NN`, `PRD-FR-NN`, `PRD-NFR-NN`, `PRD-DEC-NN`, `PRD-DEP-NN`, `PRD-RISK-NN`, `PRD-CA-NN` e `PRD-VAL-NN`. O Tracker vai referenciar esses IDs.
 
 ## Autochecagem final (mostre o resultado)
 

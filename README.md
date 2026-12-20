@@ -63,7 +63,7 @@ Regras do resumo:
   Não invente, não interprete e não complete o que ficou vago.
 ```
 
-### 2. Regras de densidade do FDD ([`fdd.md`](docs/prompts/fdd/fdd.md), v1.1.0)
+### 2. Regras de densidade do FDD ([`fdd.md`](docs/prompts/fdd/fdd.md), v1.3.0)
 
 Escritas depois que a primeira versão do FDD saiu com cerca de 6.700 palavras.
 
@@ -89,7 +89,7 @@ Escritas depois que a primeira versão do FDD saiu com cerca de 6.700 palavras.
   a divergência em 1 linha.
 ```
 
-### 3. Regras de formato do Tracker ([`tracker.md`](docs/prompts/tracker/tracker.md), v1.1.0)
+### 3. Regras de formato do Tracker ([`tracker.md`](docs/prompts/tracker/tracker.md), v1.2.0)
 
 O Tracker é a defesa contra alucinação, então o prompt obriga a provar cada origem.
 
@@ -113,7 +113,7 @@ relatado para correção, não consertado aqui.
 
 ## Iterações e ajustes
 
-Foram **13 versões de prompt em 5 prompts** (ADRs 5, RFC 3, FDD 2, PRD 1, Tracker 2), além de correções pontuais nos documentos. Os momentos principais:
+Foram **22 versões de prompt em 5 prompts** (ADRs 7, RFC 5, FDD 4, PRD 3, Tracker 3), em 11 iterações: 8 durante a produção e 3 ciclos de revisão crítica do pacote inteiro depois da checklist. Os momentos principais:
 
 1. **Transcrição inteira em todo prompt → resumo rastreável.** Reler as 151 falas a cada documento trazia ruído e confirmações vazias. Criei o resumo filtrado, com o timestamp original em cada linha e a lista do que foi removido, e os prompts de ADRs (v1.1.0) em diante passaram a usá-lo.
 2. **Prompts com conteúdo da reunião.** O prompt do RFC trazia nomes, valores e exemplos concretos da reunião, o que induzia a IA a repetir o exemplo em vez de ler a fonte. Na v2.1.0 do RFC e na v1.3.0 dos ADRs, troquei tudo por critérios genéricos e uma lista de "metadados candidatos" extraídos na fase 1.
@@ -123,6 +123,12 @@ Foram **13 versões de prompt em 5 prompts** (ADRs 5, RFC 3, FDD 2, PRD 1, Track
 6. **Timestamp inexistente herdado do resumo.** A validação do Tracker contra a transcrição achou `[09:45] Sofia` no PRD e no FDD. A fala do `X-Webhook-Id` é de 09:44; o erro veio do resumo, que agrupava `[09:44–09:45] Sofia, Diego`. Corrigi os dois documentos e o Tracker passou a proibir intervalos e colchetes com dois nomes.
 7. **Propostas disfarçadas de decisão.** O Tracker também achou métricas e logs no FDD sem origem na reunião e sem a marca "(proposto)", e um risco com origem "Este FDD". Marquei os itens como propostos, liguei cada um à fala ou ao código que o motiva, e o prompt do Tracker (v1.1.0) ganhou os Tipos `Contexto` e `Observabilidade`.
 8. **PRD acima do teto.** A primeira escrita saiu com 2.616 palavras, acima do teto de 2.500. Cortei prosa e uma mitigação sem origem ("priorizar o fluxo principal"), mantendo as tabelas e os IDs.
+
+Depois da checklist, que passou inteira, fiz três ciclos de revisão crítica em todos os arquivos, porque o PRD tinha sido gerado uma única vez:
+
+9. **Ciclo 1: citações e riscos rasos.** Achei 91 citações imprecisas no PRD, no RFC, no FDD e nos ADRs: intervalos (`[hh:mm–hh:mm]`), dois nomes num colchete e timestamps sem nome, herdados dos agrupamentos do resumo. Era o mesmo padrão que tinha gerado o timestamp inexistente da iteração 6. Normalizei todas para um `[hh:mm] Nome` por falante e pus a regra nos prompts. No PRD, quatro riscos tinham "Ver RFC-RISK-NN" como mitigação, efeito da regra "reaproveitar por ID, sem reescrever". Os requisitos não funcionais descreviam o mecanismo (worker, intervalo de leitura) em vez do que o cliente observa. A contagem `wc -w` incluía cerca de 600 pipes de tabela, e foi essa métrica inflada que forçou o corte da iteração 8.
+10. **Ciclo 2: documentos desatualizados entre si.** O RFC mandava "definir no FDD" coisas que o FDD já propunha, e os ADRs listavam como abertas questões que o FDD já respondia. Várias origens eram "lacuna do diagnóstico", que não é a transcrição nem o código. Atualizei as mitigações do RFC, fechei cada ADR com uma linha de encaminhamento para as propostas do FDD e troquei as lacunas pelas duas falas que as produzem.
+11. **Ciclo 3: Tracker × documentos.** Uma checagem cruzada mostrou linhas em que o Tracker citava timestamps e o documento citava outra coisa: o Tracker tinha resolvido a origem sozinho. Alinhei as duas pontas, dei IDs (`PRD-VAL-NN`) à estratégia de testes do PRD para ela entrar na cobertura e pus a regra de coerência no prompt do Tracker (v1.2.0).
 
 ## Como navegar a entrega
 
@@ -144,7 +150,7 @@ Foram **13 versões de prompt em 5 prompts** (ADRs 5, RFC 3, FDD 2, PRD 1, Track
     ├── PRD.md
     ├── RFC.md
     ├── FDD.md
-    ├── TRACKER.md                    287 itens, cobertura de 100%
+    ├── TRACKER.md                    294 itens, cobertura de 100%
     ├── adrs/
     │   ├── ADR-001-outbox-no-mysql.md
     │   ├── ADR-002-worker-separado-em-polling.md
