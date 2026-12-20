@@ -103,9 +103,11 @@ flowchart LR
 | RFC-QA-03 | O `customer_id` vai no body ou no path? | [09:32] Larissa | Larissa, Bruno | [ADR-008](./adrs/ADR-008-reuso-dos-padroes-do-projeto.md) |
 | RFC-QA-04 | "5 tentativas" com 5 intervalos: são 5 ou 6 chamadas? | [09:17] Diego, [09:17] Larissa | Diego | [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md) |
 | RFC-QA-05 | Assinar só o corpo deixa o `X-Timestamp` fora da assinatura. A proteção contra replay citada exige incluí-lo? | [09:22] Sofia, [09:44] Diego | Sofia | [ADR-006](./adrs/ADR-006-hmac-sha256-com-secret-por-endpoint.md) |
-| RFC-QA-06 | Um evento em retry bloqueia os eventos seguintes do mesmo pedido, ou eles passam na frente? | Lacuna do diagnóstico | Diego, Larissa | [ADR-003](./adrs/ADR-003-worker-unico-e-ordem-por-pedido.md), [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md) |
-| RFC-QA-07 | A outbox tem uma linha por evento ou por evento × webhook? Isso define o `X-Event-Id` e o status de entrega | Lacuna do diagnóstico | Diego, Bruno | [ADR-001](./adrs/ADR-001-outbox-no-mysql.md), [ADR-005](./adrs/ADR-005-entrega-at-least-once-com-x-event-id.md) |
-| RFC-QA-08 | Como isolar os webhooks de cada cliente, se nenhum usuário está ligado a um cliente? Opção a avaliar: vincular usuário a cliente | Lacuna do diagnóstico; [09:32] Marcos | Sofia, Marcos | [ADR-006](./adrs/ADR-006-hmac-sha256-com-secret-por-endpoint.md), [ADR-008](./adrs/ADR-008-reuso-dos-padroes-do-projeto.md) |
+| RFC-QA-06 | Um evento em retry bloqueia os eventos seguintes do mesmo pedido, ou eles passam na frente? | Lacuna entre [09:12] Diego e [09:17] Diego | Diego, Larissa | [ADR-003](./adrs/ADR-003-worker-unico-e-ordem-por-pedido.md), [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md) |
+| RFC-QA-07 | A outbox tem uma linha por evento ou por evento × webhook? Isso define o `X-Event-Id` e o status de entrega | Lacuna entre [09:25] Diego e [09:33] Bruno | Diego, Bruno | [ADR-001](./adrs/ADR-001-outbox-no-mysql.md), [ADR-005](./adrs/ADR-005-entrega-at-least-once-com-x-event-id.md) |
+| RFC-QA-08 | Como isolar os webhooks de cada cliente, se nenhum usuário está ligado a um cliente? Opção a avaliar: vincular usuário a cliente | [09:32] Marcos; `prisma/schema.prisma` | Sofia, Marcos | [ADR-006](./adrs/ADR-006-hmac-sha256-com-secret-por-endpoint.md), [ADR-008](./adrs/ADR-008-reuso-dos-padroes-do-projeto.md) |
+
+O [FDD](./FDD.md) propõe defaults, marcados "(proposto)", para RFC-QA-02, 03, 04, 06 e 07. Eles valem até a decisão de quem consta em "Quem decide", na sessão de revisão do design ([09:50] Larissa).
 
 ## 7. Impacto e riscos
 
@@ -125,12 +127,12 @@ flowchart LR
 
 | ID | Risco | Probabilidade | Impacto | Mitigação proposta | Origem |
 |---|---|---|---|---|---|
-| RFC-RISK-01 | Um evento em backoff de até 12h trava a entrega dos eventos seguintes do mesmo pedido, ou quebra a ordem por pedido | Média | Alto | Fechar RFC-QA-06 antes do FDD e documentar o comportamento escolhido no portal | Tensão entre [ADR-003](./adrs/ADR-003-worker-unico-e-ordem-por-pedido.md) e [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md) |
+| RFC-RISK-01 | Um evento em backoff de até 12h trava a entrega dos eventos seguintes do mesmo pedido, ou quebra a ordem por pedido | Média | Alto | O FDD propõe bloquear só os eventos seguintes do mesmo pedido e endpoint (FDD-FLUXO-02, proposto); validar na revisão do design e publicar o comportamento no portal | Tensão entre [ADR-003](./adrs/ADR-003-worker-unico-e-ordem-por-pedido.md) e [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md) |
 | RFC-RISK-02 | Prazo inconsistente: "fim do trimestre" × "fim de novembro" × três sprints mais pelo menos dois dias de revisão de segurança | Alta | Alto | Marcos confirma a data com o cliente ([09:47] Marcos); a revisão da Sofia é reservada no cronograma desde o início | [09:00] Marcos, [09:45] Marcos; [09:46] Sofia; [09:47] Larissa |
 | RFC-RISK-03 | O replay da DLQ exige ADMIN, mas o registro público aceita `role: ADMIN`, então qualquer pessoa obtém o papel | Alta | Alto | Restringir a escolha de role no registro antes do deploy; levar o ponto à revisão de segurança | `src/modules/auth/auth.routes.ts:10`, `src/modules/auth/auth.schemas.ts:7` |
-| RFC-RISK-04 | Um usuário de um cliente lista ou altera webhooks, secrets e entregas de outro cliente | Alta | Alto | Fechar RFC-QA-08 antes de expor o CRUD aos clientes | Lacuna do diagnóstico; [09:37] Sofia |
-| RFC-RISK-05 | Um request capturado é reenviado com outro timestamp, porque o timestamp não é assinado | Média | Médio | Fechar RFC-QA-05 na revisão de segurança | Lacuna do diagnóstico; [09:44] Diego |
-| RFC-RISK-06 | Uma falha na gravação da outbox (por exemplo, o limite de 64KB checado na inserção) impede a mudança de status | Baixa | Alto | Definir no FDD onde o limite é aplicado e testar o rollback de ponta a ponta | Tensão entre [ADR-001](./adrs/ADR-001-outbox-no-mysql.md) e [ADR-007](./adrs/ADR-007-contrato-do-evento-payload-e-headers.md); [09:24] Larissa |
+| RFC-RISK-04 | Um usuário de um cliente lista ou altera webhooks, secrets e entregas de outro cliente | Alta | Alto | Fechar RFC-QA-08 antes de expor o CRUD aos clientes | [09:32] Marcos, [09:37] Sofia; `prisma/schema.prisma` |
+| RFC-RISK-05 | Um request capturado é reenviado com outro timestamp, porque o timestamp não é assinado | Média | Médio | Fechar RFC-QA-05 na revisão de segurança | [09:22] Sofia, [09:44] Diego |
+| RFC-RISK-06 | Uma falha na gravação da outbox (por exemplo, o limite de 64KB checado na inserção) impede a mudança de status | Baixa | Alto | O FDD propõe checar o limite sem reverter o status, mandando o evento à DLQ (FDD-FLUXO-01, proposto); validar na revisão do design e testar o rollback de ponta a ponta | Tensão entre [ADR-001](./adrs/ADR-001-outbox-no-mysql.md) e [ADR-007](./adrs/ADR-007-contrato-do-evento-payload-e-headers.md); [09:24] Larissa |
 
 ## 8. Decisões relacionadas
 

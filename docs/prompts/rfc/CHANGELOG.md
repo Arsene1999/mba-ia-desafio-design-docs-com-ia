@@ -10,6 +10,12 @@ O prompt segue versionamento semântico:
 
 Ao alterar o prompt, suba o campo `versao` no cabeçalho de `rfc.md` e registre a mudança aqui, a mais recente no topo.
 
+## [2.3.0] - 2026-12-20
+
+### Adicionado
+
+- **Origens:** "lacuna do diagnóstico" deixa de ser aceita como origem; uma lacuna cita as duas falas que a produzem. Com o FDD pronto, mitigações e questões citam as propostas dele: duas mitigações ainda mandavam "definir no FDD" o que o FDD já propunha.
+
 ## [2.2.0] - 2026-12-20
 
 ### Adicionado

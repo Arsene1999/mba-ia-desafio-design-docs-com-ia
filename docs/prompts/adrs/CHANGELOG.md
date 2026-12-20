@@ -10,6 +10,12 @@ O prompt segue versionamento semântico:
 
 Ao alterar o prompt, suba o campo `versao` no cabeçalho de `adrs.md` e registre a mudança aqui, a mais recente no topo.
 
+## [1.5.0] - 2026-12-20
+
+### Adicionado
+
+- **Encaminhamento no FDD:** com o FDD pronto, as questões em aberto dos ADRs pareciam todas sem resposta, embora o FDD propusesse defaults para a maioria. Cada ADR passa a fechar a seção com uma linha que aponta as propostas do FDD e o que segue aberto.
+
 ## [1.4.0] - 2026-12-20
 
 ### Adicionado

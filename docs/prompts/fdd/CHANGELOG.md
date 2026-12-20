@@ -10,6 +10,12 @@ O prompt segue versionamento semântico:
 
 Ao alterar o prompt, suba o campo `versao` no cabeçalho de `fdd.md` e registre a mudança aqui, a mais recente no topo.
 
+## [1.3.0] - 2026-12-20
+
+### Adicionado
+
+- **Origens dos riscos:** cinco riscos tinham só o ID do RFC como origem e um citava "lacuna do diagnóstico"; mitigações que eram propostas não tinham a marca. A seção 1 repetia a lista de integração da seção 10 e passou a só nomear os pontos.
+
 ## [1.2.0] - 2026-12-20
 
 ### Adicionado

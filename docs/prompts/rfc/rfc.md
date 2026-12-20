@@ -1,11 +1,13 @@
 ---
 prompt: rfc
-versao: 2.2.0
+versao: 2.3.0
 data: 2026-12-13
 ---
 **Fonte da reunião:** leia na íntegra o resumo @docs/prompts/first_interactions/transcricao-resumo.md. Só leia o `TRANSCRICAO.md` se o resumo não existir; nesse caso, avise no início da resposta que usou a transcrição. Nos dois casos, as citações usam o `[hh:mm] Nome` original da fala.
 
 **Formato das citações:** cada fala é citada como `[hh:mm] Nome`, um colchete por falante: sem intervalos (`[hh:mm–hh:mm]`), sem dois nomes num colchete (`[hh:mm] A, B`) e sem timestamp sem nome. O resumo agrupa falas próximas: desfaça o agrupamento e cite a fala exata de cada pessoa, conferindo no `TRANSCRICAO.md` sempre que o resumo agrupar.
+
+**Origens:** toda origem é uma fala (`[hh:mm] Nome`) ou um caminho de código. Uma lacuna, ponto que ninguém levantou mas que surge do cruzamento de duas decisões, cita as duas falas que a produzem ("Lacuna entre `[hh:mm] Nome` e `[hh:mm] Nome`"); "lacuna do diagnóstico" sozinha não é origem. Se o FDD já existir, cada mitigação e cada questão em aberto que ele responde como "(proposto)" cita o ID do FDD, e nenhuma mitigação manda "definir no FDD" o que o FDD já define.
 
 **ADRs (pré-requisito):** procure os ADRs em `docs/adrs/`, nos arquivos `ADR-NNN-*.md`. Eles são a base do RFC: cada decisão do RFC vem de um ADR.
 

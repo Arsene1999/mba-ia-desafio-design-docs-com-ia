@@ -56,6 +56,8 @@ Aceitamos uma latência de entrega de até cerca de 15 horas no pior caso, e o t
 - **Escalada de privilégio:** `POST /auth/register` é público (`src/modules/auth/auth.routes.ts:10`) e aceita `role: 'ADMIN'` (`src/modules/auth/auth.schemas.ts:7`). Enquanto isso existir, exigir ADMIN no replay não protege nada.
 - **Retry × ordem:** a interação com a ordem por pedido está em [ADR-003](./ADR-003-worker-unico-e-ordem-por-pedido.md).
 
+**Encaminhamento no FDD:** o [FDD](../FDD.md) propõe respostas, marcadas "(proposto)" e pendentes de validação, para: contagem e jitter (seção 7), o que conta como falha (FDD-CONTRATO-10), replay e listagem da DLQ (FDD-FLUXO-04, FDD-CONTRATO-08 e 09) e auditoria (`replayed_by_id` e log `webhook_dead_letter_replayed`). Segue aberta: a escalada de privilégio, pré-requisito do deploy (seção 10).
+
 ## Referências
 
 - Reunião: [09:15] Diego; [09:16] Bruno, [09:16] Diego; [09:17] Diego, [09:17] Marcos, [09:17] Larissa; [09:17] Larissa, [09:18] Diego; [09:18] Diego; [09:19] Larissa; [09:35] Diego; [09:35] Larissa, [09:36] Sofia; [09:42] Sofia, [09:42] Diego; [09:48] Larissa.

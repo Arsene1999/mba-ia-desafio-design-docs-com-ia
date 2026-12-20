@@ -41,6 +41,8 @@ Aceitamos que o cliente precise deduplicar eventos em troca de um mecanismo de e
 - **Vários endpoints:** se o cliente tem mais de um webhook, o `X-Event-Id` é o mesmo em todos os envios do mesmo evento? Depende da granularidade da outbox ([ADR-001](./ADR-001-outbox-no-mysql.md)).
 - **Replay da DLQ:** o replay mantém o mesmo `event_id`? Precisaria manter para a deduplicação funcionar ([ADR-004](./ADR-004-retry-com-backoff-e-dlq.md)).
 
+**Encaminhamento no FDD:** o [FDD](../FDD.md) propõe respostas, marcadas "(proposto)" e pendentes de validação, para: vários endpoints (`event_id` por evento × endpoint, FDD-FLUXO-01, passo 3) e replay (mesmo `event_id`, FDD-FLUXO-04).
+
 ## Referências
 
 - Reunião: [09:24] Diego; [09:25] Diego, [09:25] Sofia; [09:26] Marcos, [09:26] Larissa; [09:42] Diego; [09:48] Larissa.

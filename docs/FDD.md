@@ -17,11 +17,7 @@ Há duas divergências entre a reunião e o código:
 - **Estoque:** só é debitado em `PENDING → PAID` (`order.status.ts:29`), não em toda mudança ([09:04] Bruno).
 - **URL http:** erro do Zod sempre vira `VALIDATION_ERROR` (`http-errors.ts:9`).
 
-**Pontos de integração:**
-- `src/modules/orders/order.service.ts:126-178`: `changeStatus` em `$transaction` (`:131`).
-- `src/shared/errors/http-errors.ts:3-60`: `AppError` e subclasses.
-- `src/middlewares/auth.middleware.ts:49`: `requireRole`.
-- `src/server.ts:6-27`: único entry point.
+**Pontos de integração:** `changeStatus` (`src/modules/orders/order.service.ts`), as classes de erro, o `requireRole` e o entry point `src/server.ts`. O detalhe por arquivo está na seção 10.
 
 ## 2. Objetivos técnicos
 
@@ -39,7 +35,7 @@ Há duas divergências entre a reunião e o código:
 
 | Item | Dentro / Fora | Origem |
 |---|---|---|
-| Módulo `src/modules/webhooks`, `publishWebhookEvent`, `src/worker.ts` | Dentro | [09:27] Bruno, [09:41] Bruno, [09:11] |
+| Módulo `src/modules/webhooks`, `publishWebhookEvent`, `src/worker.ts` | Dentro | [09:27] Bruno, [09:41] Bruno, [09:11] Larissa |
 | Só `order.status_changed`; criar pedido não emite evento | Dentro (proposto) | [09:43] Diego |
 | Email de falha | Fora (próxima fase) | [09:37] Larissa |
 | Rate limiting de saída | Fora (RFC-QA-01) | [09:39] Diego |
@@ -250,34 +246,34 @@ PKs `Char(36)` uuid (`schema.prisma:26`). Origem: R = reunião; P = proposto.
 #### webhook_endpoints
 | Coluna | Tipo | Restrições | Origem |
 |---|---|---|---|
-| `id`, `customer_id` | Char(36) | PK; FK cascade | R [09:21] |
-| `url` | VarChar(2048) | https | R [09:21] |
+| `id`, `customer_id` | Char(36) | PK; FK cascade | R [09:21] Bruno |
+| `url` | VarChar(2048) | https | R [09:21] Bruno, [09:23] Sofia |
 | `secret_encrypted` | VarChar(512) | AES-256-GCM | R; cifra P |
 | `previous_secret_encrypted`, `previous_secret_expires_at` | VarChar(512), DateTime(3) | nulos | P |
-| `events`, `active` | Json, Boolean | ≥ 1 status; default true | R [09:33] |
+| `events`, `active` | Json, Boolean | ≥ 1 status; default true | R [09:33] Marcos |
 
 #### webhook_outbox
 | Coluna | Tipo | Restrições | Origem |
 |---|---|---|---|
-| `id`, `event_id` | Char(36) | PK; unique | R [09:51] Larissa, [09:25] |
+| `id`, `event_id` | Char(36) | PK; unique | R [09:51] Larissa, [09:25] Diego |
 | `seq` | BigInt | unique, autoincrement | P |
 | `webhook_id`, `order_id` | Char(36) | FK cascade; sem FK | P |
-| `payload`, `status` | Json, Enum (4 estados) | snapshot; índice | R [09:52] Larissa, [09:08] |
+| `payload`, `status` | Json, Enum (4 estados) | snapshot; índice | R [09:52] Larissa, [09:08] Diego |
 | `attempts`, `next_attempt_at`, `locked_at`, `last_error`, `request_id` | Int, DateTime(3), DateTime(3)?, VarChar(500)?, VarChar(64)? | índice `(status, next_attempt_at, seq)` | P |
-| `created_at` | DateTime(3) | índice | R [09:08] |
+| `created_at` | DateTime(3) | índice | R [09:08] Diego |
 
 #### webhook_dead_letter
 | Coluna | Tipo | Restrições | Origem |
 |---|---|---|---|
 | `id`, `event_id`, `order_id`, `webhook_id` | Char(36) | PK; —; —; FK set null | P |
-| `payload`, `reason`, `failed_at` | Json, VarChar(500), DateTime(3) | — | R [09:18] |
+| `payload`, `reason`, `failed_at` | Json, VarChar(500), DateTime(3) | — | R [09:18] Diego |
 | `attempts`, `replayed_at`, `replayed_by_id` | Int, DateTime(3)?, Char(36)? | FK `users` | P ([09:36] Sofia) |
 
 #### webhook_deliveries
 | Coluna | Tipo | Restrições | Origem |
 |---|---|---|---|
 | `id`, `webhook_id`, `event_id` | Char(36) | PK; FK cascade | P |
-| `success`, `duration_ms`, `request_payload`, `response_body` | Boolean, Int, Json, VarChar(4096)? | body truncado | R [09:34] |
+| `success`, `duration_ms`, `request_payload`, `response_body` | Boolean, Int, Json, VarChar(4096)? | body truncado | R [09:34] Marcos |
 | `attempt`, `http_status`, `error_code`, `created_at` | Int, Int?, VarChar(64)?, DateTime(3) | índice `(webhook_id, created_at)` | P |
 
 ## 6. Matriz de erros
@@ -292,7 +288,7 @@ PKs `Char(36)` uuid (`schema.prisma:26`). Origem: R = reunião; P = proposto.
 | FDD-ERR-06 | `WEBHOOK_DEAD_LETTER_NOT_FOUND` | 404 | Item da DLQ inexistente | Subclasse de `AppError` | (proposto) |
 | FDD-ERR-07 | `WEBHOOK_ALREADY_REPLAYED` | 409 | Replay repetido | `ConflictError` (`http-errors.ts:33`) | (proposto) |
 | FDD-ERR-08 | `WEBHOOK_PAYLOAD_TOO_LARGE` | DLQ | Payload > 64KB | `reason` da DLQ | [09:24] Larissa; tratamento (proposto) |
-| FDD-ERR-09 | `WEBHOOK_DELIVERY_TIMEOUT` | worker | Sem resposta em 10s | `last_error` → retry | [09:42] |
+| FDD-ERR-09 | `WEBHOOK_DELIVERY_TIMEOUT` | worker | Sem resposta em 10s | `last_error` → retry | [09:42] Diego |
 | FDD-ERR-10 | `WEBHOOK_DELIVERY_HTTP_ERROR` | worker | Resposta não-2xx | `last_error` → retry | (proposto) |
 | FDD-ERR-11 | `WEBHOOK_DELIVERY_NETWORK_ERROR` | worker | DNS, conexão ou TLS | `last_error` → retry | (proposto) |
 
@@ -397,11 +393,11 @@ Nunca logar a secret nem a assinatura: acrescentar `*.secret*` e `*.signature` a
 
 | ID | Risco | Prob. | Impacto | Mitigação | Origem |
 |---|---|---|---|---|---|
-| FDD-RISK-01 | Retry longo trava o pedido | Média | Alto | Bloqueio só por pedido × endpoint; alerta de idade | RFC-RISK-01 |
-| FDD-RISK-02 | Prazo curto | Alta | Alto | Priorizar FLUXO-01 a 04 e CONTRATO-01, 07, 08 | RFC-RISK-02 |
-| FDD-RISK-03 | Escalada para ADMIN | Alta | Alto | Corrigir `auth.schemas.ts:7` antes do deploy | RFC-RISK-03 |
-| FDD-RISK-04 | Cliente vê webhooks de outro | Alta | Alto | Não expor o CRUD a clientes até RFC-QA-08 | RFC-RISK-04 |
-| FDD-RISK-05 | Timestamp não assinado | Média | Médio | Signer isolado; ajuste se a Sofia aprovar | RFC-RISK-05 |
+| FDD-RISK-01 | Retry longo trava o pedido | Média | Alto | Bloqueio só por pedido × endpoint; alerta de idade (proposto; RFC-RISK-01) | [09:13] Larissa, [09:17] Diego |
+| FDD-RISK-02 | Prazo curto | Alta | Alto | Priorizar FLUXO-01 a 04 e CONTRATO-01, 07, 08 (proposto; RFC-RISK-02) | [09:45] Marcos, [09:47] Larissa |
+| FDD-RISK-03 | Escalada para ADMIN | Alta | Alto | Corrigir `auth.schemas.ts:7` antes do deploy (RFC-RISK-03) | `src/modules/auth/auth.schemas.ts` |
+| FDD-RISK-04 | Cliente vê webhooks de outro | Alta | Alto | Não expor o CRUD a clientes até RFC-QA-08 (RFC-RISK-04) | [09:37] Sofia; `prisma/schema.prisma` |
+| FDD-RISK-05 | Timestamp não assinado | Média | Médio | Signer isolado; ajuste se a Sofia aprovar (proposto; RFC-RISK-05) | [09:22] Sofia, [09:44] Diego |
 | FDD-RISK-06 | Perda da chave de cifra | Baixa | Alto | Chave em cofre, com backup | (proposto): cifra da secret, seção 9 |
-| FDD-RISK-07 | DNS rebinding | Média | Médio | Revalidar o IP no envio | Lacuna do diagnóstico |
+| FDD-RISK-07 | DNS rebinding | Média | Médio | Revalidar o IP no envio (proposto) | (proposto): o https exigido em [09:23] Sofia não cobre SSRF |
 | FDD-RISK-08 | Tabelas sem limite | Alta | Médio | Gauges; arquivamento futuro | [09:08] Diego |

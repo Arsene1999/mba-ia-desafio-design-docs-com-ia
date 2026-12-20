@@ -43,6 +43,8 @@ Aceitamos um teto de vazão (um worker) e uma ordem garantida só por pedido em 
 - **Desempate:** com PK UUID ([09:51] Larissa), dois eventos com o mesmo `created_at` não têm critério de desempate. O campo `createdAt` existente usa `DateTime @default(now())` (`prisma/schema.prisma:84`), e a precisão da coluna nova não foi definida.
 - **Como impedir dois workers:** dois deploys ou réplicas rodando ao mesmo tempo quebram a premissa. O mecanismo (por exemplo `GET_LOCK` no MySQL ou `SELECT … FOR UPDATE SKIP LOCKED`) não foi discutido.
 
+**Encaminhamento no FDD:** o [FDD](../FDD.md) propõe respostas, marcadas "(proposto)" e pendentes de validação, para: retry × ordem (FDD-FLUXO-02, passo 3), desempate (coluna `seq`, seção 5) e instância única (`GET_LOCK`, seção 7).
+
 ## Referências
 
 - Reunião: [09:12] Larissa, [09:12] Diego; [09:13] Diego, [09:13] Larissa; [09:14] Marcos.

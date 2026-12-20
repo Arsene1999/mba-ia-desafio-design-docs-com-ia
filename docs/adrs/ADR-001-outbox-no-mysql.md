@@ -70,6 +70,8 @@ Aceitamos acoplar a mudança de status à gravação do evento (qualquer falha n
 - **Hard delete:** `DELETE /orders/:id` remove o pedido fisicamente. Falta definir se a outbox tem FK para o pedido e o que acontece com eventos pendentes.
 - **Retenção:** como limpar as linhas entregues, dado que o arquivamento ficou fora do escopo.
 
+**Encaminhamento no FDD:** o [FDD](../FDD.md) propõe respostas, marcadas "(proposto)" e pendentes de validação, para: granularidade da linha (FDD-FLUXO-01, passo 3), histórico de entregas (tabela `webhook_deliveries`, seção 5), limite de 64KB (FDD-FLUXO-01, passo 4) e hard delete (`order_id` sem FK na outbox). Seguem abertas: concorrência e retenção.
+
 ## Referências
 
 - Reunião: [09:03] Larissa; [09:04] Bruno; [09:06] Diego; [09:07] Larissa, [09:07] Diego; [09:08] Diego, [09:08] Larissa; [09:34] Bruno, [09:34] Diego; [09:40] Bruno; [09:41] Bruno, [09:41] Diego; [09:48] Larissa; [09:51] Larissa.

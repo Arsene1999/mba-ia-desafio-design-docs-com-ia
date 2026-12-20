@@ -50,6 +50,8 @@ Aceitamos até 2s de latência e consultas periódicas ao MySQL em troca de não
 - **Configuração:** intervalo, lote e timeout viram variáveis de ambiente? `src/config/env.ts` hoje não tem nenhuma delas.
 - **Worker único:** como garantir uma só instância está em [ADR-003](./ADR-003-worker-unico-e-ordem-por-pedido.md).
 
+**Encaminhamento no FDD:** o [FDD](../FDD.md) propõe respostas, marcadas "(proposto)" e pendentes de validação, para: tamanho do lote, lease de `processando` e desligamento gracioso (seção 7) e variáveis de ambiente (seção 9).
+
 ## Referências
 
 - Reunião: [09:02] Marcos; [09:08] Diego; [09:09] Bruno, [09:09] Diego; [09:10] Marcos, [09:10] Larissa; [09:11] Diego, [09:11] Larissa, [09:11] Bruno; [09:28] Bruno; [09:29] Diego, [09:30] Bruno.

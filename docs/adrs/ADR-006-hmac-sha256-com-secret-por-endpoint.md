@@ -52,6 +52,8 @@ Aceitamos o custo de gerenciar uma secret por endpoint, com rotação e carênci
 - **SSRF:** exigir `https` não impede URLs para localhost, IPs privados ou `169.254.169.254`, nem DNS rebinding. Também falta a política de redirects.
 - **Isolamento por cliente:** nenhum `User` está ligado a um `Customer` (`prisma/schema.prisma:25-38`), e o CRUD está aberto a qualquer usuário autenticado ([09:37] Sofia). Um usuário pode ler ou rotacionar a secret do webhook de outro cliente.
 
+**Encaminhamento no FDD:** o [FDD](../FDD.md) propõe respostas, marcadas "(proposto)" e pendentes de validação, para: formato da assinatura e envio das duas assinaturas na rotação (FDD-CONTRATO-10), armazenamento cifrado (seções 5 e 9), exibição da secret (FDD-CONTRATO-01 e 06), logs (FDD-INT-11) e SSRF (`WEBHOOK_INVALID_URL`, FDD-RISK-07). Seguem abertas: timestamp fora da assinatura (RFC-QA-05) e isolamento por cliente (RFC-QA-08).
+
 ## Referências
 
 - Reunião: [09:19] Sofia; [09:20] Sofia; [09:21] Sofia, [09:21] Bruno; [09:22] Diego, [09:22] Sofia; [09:23] Sofia; [09:31] Marcos; [09:37] Sofia; [09:44] Diego; [09:46] Sofia; [09:48] Larissa.

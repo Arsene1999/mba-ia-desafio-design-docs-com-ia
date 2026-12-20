@@ -56,6 +56,8 @@ Aceitamos adaptar padrões pensados para HTTP (erros, logger) ao worker em troca
 - **Testes:** `tests/setup.ts:9-15` limpa as tabelas numa lista fixa. As tabelas novas precisam entrar nessa lista.
 - **Isolamento por cliente:** com o CRUD aberto a qualquer usuário autenticado e sem vínculo entre `User` e `Customer` (`prisma/schema.prisma:25-38`), um usuário pode ver ou alterar webhooks de outro cliente. O `customer_id` vai "no body ou no path" ([09:32] Larissa), e a escolha não foi feita.
 
+**Encaminhamento no FDD:** o [FDD](../FDD.md) propõe respostas, marcadas "(proposto)" e pendentes de validação, para: logs de secret (FDD-INT-11), scripts (FDD-INT-14) e testes (FDD-INT-13). Segue aberto: isolamento por cliente (RFC-QA-08).
+
 ## Referências
 
 - Reunião: [09:23] Sofia; [09:27] Bruno; [09:28] Bruno; [09:29] Larissa, [09:29] Bruno; [09:29] Diego, [09:30] Bruno; [09:30] Larissa; [09:32] Larissa; [09:36] Larissa; [09:37] Sofia; [09:48] Larissa.

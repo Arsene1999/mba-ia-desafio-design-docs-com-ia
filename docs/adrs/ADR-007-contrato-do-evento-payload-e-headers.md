@@ -61,6 +61,8 @@ Aceitamos armazenar um snapshot do payload por evento e exigir uma consulta extr
 - **Assinatura do timestamp:** a cobertura do `X-Timestamp` pela assinatura está em [ADR-006](./ADR-006-hmac-sha256-com-secret-por-endpoint.md).
 - **Filtro vazio:** uma lista de status vazia significa "todos" ou "nenhum"?
 
+**Encaminhamento no FDD:** o [FDD](../FDD.md) propõe respostas, marcadas "(proposto)" e pendentes de validação, para: convenção de nomes e headers (FDD-CONTRATO-10), tipos de evento (seção 3), limite de 64KB (FDD-FLUXO-01, passo 4) e filtro vazio (recusado em FDD-CONTRATO-01). Seguem abertas: campos básicos, semântica do `timestamp` e versionamento.
+
 ## Referências
 
 - Reunião: [09:23] Sofia; [09:24] Diego, [09:24] Larissa; [09:43] Diego; [09:44] Bruno, [09:44] Diego; [09:44] Sofia, [09:45] Diego; [09:51] Bruno, [09:52] Larissa, [09:52] Diego.
