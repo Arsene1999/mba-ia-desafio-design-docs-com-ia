@@ -1,0 +1,45 @@
+# Changelog: prompt do PRD
+
+Histórico de versões do prompt [`prd.md`](./prd.md), que gera o `docs/PRD.md`.
+
+O prompt segue versionamento semântico:
+
+- **MAJOR:** muda a estrutura do entregável (fases, template, seções obrigatórias).
+- **MINOR:** acrescenta ou altera regras e checagens sem mudar a estrutura.
+- **PATCH:** ajustes de redação, exemplos e correções pontuais.
+
+Ao alterar o prompt, suba o campo `versao` no cabeçalho de `prd.md` e registre a mudança aqui, a mais recente no topo.
+
+## [1.0.0] - 2026-12-20
+
+### Adicionado
+
+- **Fontes:** o resumo da reunião (com fallback para a transcrição), os ADRs, o RFC, o FDD, os insumos de fase 1 dos três, o diagnóstico e o enunciado em `README.md`. O código só é lido para confirmar referências.
+- **Pré-requisitos:** sem ADRs, RFC ou FDD, o prompt roda antes o prompt correspondente, com as paradas de cada um.
+- **Duas fases** com parada para revisão:
+  - fase 1, em `docs/prompts/prd/fase-1-insumos.md`, com nove listas: metadados, problema, públicos e cenários, objetivos e métricas, requisitos funcionais, requisitos não funcionais, escopo (descartado × adiado), dependências e riscos, e contradições;
+  - fase 2, com a escrita do `docs/PRD.md`.
+- **Estrutura fixa:** metadados e as 12 seções do enunciado, nesta ordem:
+  1. Resumo e contexto da feature
+  2. Problema e motivação
+  3. Público-alvo e cenários de uso
+  4. Objetivos e métricas de sucesso
+  5. Escopo (Incluso e Fora de escopo)
+  6. Requisitos funcionais
+  7. Requisitos não funcionais
+  8. Decisões e trade-offs principais
+  9. Dependências
+  10. Riscos e mitigação
+  11. Critérios de aceitação
+  12. Estratégia de testes e validação
+- **Densidade:** teto de 1.500 a 2.500 palavras, contado com `wc -w`, limites por seção e linguagem de produto, sem tabelas, rotas, códigos de erro nem classes.
+- **Critérios do desafio embutidos, com folga:**
+  - de 10 a 16 requisitos funcionais, todos com timestamp da reunião (o enunciado exige 8);
+  - pelo menos 1 meta quantitativa citada na reunião;
+  - pelo menos 3 itens fora de escopo, 2 deles descartados ou adiados na reunião;
+  - pelo menos 3 riscos com probabilidade, impacto e mitigação (o enunciado exige 2).
+- **Separação entre decidido e proposto:** metas sem número na reunião ficam "(proposto)"; os defaults "(proposto)" do FDD não viram requisito funcional.
+- **Reuso por ID:** riscos do RFC e do FDD e critérios técnicos do FDD são citados por ID, sem reescrita.
+- **IDs estáveis para o Tracker:** `PRD-OBJ`, `PRD-OOS`, `PRD-FR`, `PRD-NFR`, `PRD-DEC`, `PRD-DEP`, `PRD-RISK` e `PRD-CA`.
+- **Prompt independente da reunião:** nenhum conteúdo da reunião está escrito no prompt; tudo vem das fontes.
+- **Autochecagem final** contra os critérios de aceite do PRD, informando a versão do prompt e a contagem de palavras.
