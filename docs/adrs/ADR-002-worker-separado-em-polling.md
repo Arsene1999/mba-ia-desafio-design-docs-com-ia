@@ -13,16 +13,16 @@ Hoje o projeto tem um único entry point, `src/server.ts`. Ele sobe a API e tem 
 
 ## Decisão
 
-1. O worker faz **polling em loop a cada 2 segundos**: busca os eventos pendentes mais antigos, processa e marca ([09:09] Diego). Larissa: "Worker em polling, 2s. A latência mínima vai ser 2 segundos no pior caso. Aceitamos." ([09:10]). Marcos: "2 segundos serve" ([09:10]).
+1. O worker faz **polling em loop a cada 2 segundos**: busca os eventos pendentes mais antigos, processa e marca ([09:09] Diego). Larissa: "Worker em polling, 2s. A latência mínima vai ser 2 segundos no pior caso. Aceitamos." ([09:10] Larissa). Marcos: "2 segundos serve" ([09:10] Marcos).
 2. A leitura é dos pendentes "em batch pequeno" ([09:08] Diego).
 3. O worker roda em **processo separado** da API ([09:11] Diego), com entry point próprio `src/worker.ts` (análogo a `src/server.ts`) e script `npm run worker` ([09:11] Larissa).
-4. Usa o mesmo banco, a mesma `DATABASE_URL` e a mesma stack, mas uma **instância própria de `PrismaClient`**, porque o client é por processo ([09:11] Bruno, Diego; [09:29–09:30] Diego, Bruno).
+4. Usa o mesmo banco, a mesma `DATABASE_URL` e a mesma stack, mas uma **instância própria de `PrismaClient`**, porque o client é por processo ([09:11] Bruno, [09:11] Diego; [09:29] Diego, [09:30] Bruno).
 5. A lógica de processamento fica dentro do módulo, "tipo `src/modules/webhooks/webhook.worker.ts` ou `webhook.processor.ts`" ([09:28] Bruno). Ver [ADR-008](./ADR-008-reuso-dos-padroes-do-projeto.md).
 
 ## Alternativas Consideradas
 
 ### Trigger do banco para acionar o envio
-- Levantada por Bruno e **descartada** por Diego. O MySQL não tem listener nativo como o `NOTIFY/LISTEN` do Postgres, e uma trigger só executa SQL, sem notificar processo externo ([09:09] Bruno, Diego).
+- Levantada por Bruno e **descartada** por Diego. O MySQL não tem listener nativo como o `NOTIFY/LISTEN` do Postgres, e uma trigger só executa SQL, sem notificar processo externo ([09:09] Bruno, [09:09] Diego).
 
 ### Worker dentro do processo da API
 - **Descartada**: "senão se a API reinicia, perde o worker" ([09:11] Diego).
@@ -52,5 +52,5 @@ Aceitamos até 2s de latência e consultas periódicas ao MySQL em troca de não
 
 ## Referências
 
-- Reunião: [09:02] Marcos; [09:08] Diego; [09:09] Bruno, Diego; [09:10] Marcos, Larissa; [09:11] Diego, Larissa, Bruno; [09:28] Bruno; [09:29–09:30] Diego, Bruno.
+- Reunião: [09:02] Marcos; [09:08] Diego; [09:09] Bruno, [09:09] Diego; [09:10] Marcos, [09:10] Larissa; [09:11] Diego, [09:11] Larissa, [09:11] Bruno; [09:28] Bruno; [09:29] Diego, [09:30] Bruno.
 - Código: `src/server.ts:1-27`; `src/config/database.ts:4`, `:10`; `src/config/env.ts:27`; `package.json:10-21`.

@@ -1,9 +1,11 @@
 ---
 prompt: rfc
-versao: 2.1.0
+versao: 2.2.0
 data: 2026-12-13
 ---
 **Fonte da reunião:** leia na íntegra o resumo @docs/prompts/first_interactions/transcricao-resumo.md. Só leia o `TRANSCRICAO.md` se o resumo não existir; nesse caso, avise no início da resposta que usou a transcrição. Nos dois casos, as citações usam o `[hh:mm] Nome` original da fala.
+
+**Formato das citações:** cada fala é citada como `[hh:mm] Nome`, um colchete por falante: sem intervalos (`[hh:mm–hh:mm]`), sem dois nomes num colchete (`[hh:mm] A, B`) e sem timestamp sem nome. O resumo agrupa falas próximas: desfaça o agrupamento e cite a fala exata de cada pessoa, conferindo no `TRANSCRICAO.md` sempre que o resumo agrupar.
 
 **ADRs (pré-requisito):** procure os ADRs em `docs/adrs/`, nos arquivos `ADR-NNN-*.md`. Eles são a base do RFC: cada decisão do RFC vem de um ADR.
 

@@ -60,7 +60,7 @@ flowchart LR
 **Garantias e limites:**
 - latência mínima de 2s ([09:10] Larissa);
 - sem ordem global ([09:13] Larissa);
-- fora do escopo desta fase: email de falha, dashboard e arquivamento das tabelas ([09:37], [09:40] Larissa; [09:08] Diego).
+- fora do escopo desta fase: email de falha, dashboard e arquivamento das tabelas ([09:37] Larissa, [09:40] Larissa; [09:08] Diego).
 
 ## 5. Alternativas consideradas
 
@@ -98,10 +98,10 @@ flowchart LR
 
 | ID | Questão | Origem | Quem decide | ADR afetado |
 |---|---|---|---|---|
-| RFC-QA-01 | Rate limiting de saída: a reunião decidiu "observar e decidir depois". Qual sinal dispara a decisão? | [09:38–09:39] Diego, Larissa | Diego, Larissa | [ADR-002](./adrs/ADR-002-worker-separado-em-polling.md) |
+| RFC-QA-01 | Rate limiting de saída: a reunião decidiu "observar e decidir depois". Qual sinal dispara a decisão? | [09:38] Diego, [09:39] Larissa | Diego, Larissa | [ADR-002](./adrs/ADR-002-worker-separado-em-polling.md) |
 | RFC-QA-02 | Escalar para mais de um worker (partição por pedido ou lock) foi adiado como "problema do futuro" | [09:13] Diego | Diego | [ADR-003](./adrs/ADR-003-worker-unico-e-ordem-por-pedido.md) |
 | RFC-QA-03 | O `customer_id` vai no body ou no path? | [09:32] Larissa | Larissa, Bruno | [ADR-008](./adrs/ADR-008-reuso-dos-padroes-do-projeto.md) |
-| RFC-QA-04 | "5 tentativas" com 5 intervalos: são 5 ou 6 chamadas? | [09:17] Diego, Larissa | Diego | [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md) |
+| RFC-QA-04 | "5 tentativas" com 5 intervalos: são 5 ou 6 chamadas? | [09:17] Diego, [09:17] Larissa | Diego | [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md) |
 | RFC-QA-05 | Assinar só o corpo deixa o `X-Timestamp` fora da assinatura. A proteção contra replay citada exige incluí-lo? | [09:22] Sofia, [09:44] Diego | Sofia | [ADR-006](./adrs/ADR-006-hmac-sha256-com-secret-por-endpoint.md) |
 | RFC-QA-06 | Um evento em retry bloqueia os eventos seguintes do mesmo pedido, ou eles passam na frente? | Lacuna do diagnóstico | Diego, Larissa | [ADR-003](./adrs/ADR-003-worker-unico-e-ordem-por-pedido.md), [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md) |
 | RFC-QA-07 | A outbox tem uma linha por evento ou por evento × webhook? Isso define o `X-Event-Id` e o status de entrega | Lacuna do diagnóstico | Diego, Bruno | [ADR-001](./adrs/ADR-001-outbox-no-mysql.md), [ADR-005](./adrs/ADR-005-entrega-at-least-once-com-x-event-id.md) |
@@ -119,14 +119,14 @@ flowchart LR
 - **Clientes:**
   - precisam validar o HMAC e deduplicar pelo `X-Event-Id`, o que vai em destaque no portal de desenvolvedor ([09:26] Marcos);
   - recebem até 2s depois da mudança no caso normal, ou até cerca de 15h depois quando há retry.
-- **Prazo:** três sprints, incluindo a revisão de segurança ([09:46–09:47] Larissa).
+- **Prazo:** três sprints, incluindo a revisão de segurança ([09:46] Larissa, [09:47] Larissa).
 
 ### Riscos
 
 | ID | Risco | Probabilidade | Impacto | Mitigação proposta | Origem |
 |---|---|---|---|---|---|
 | RFC-RISK-01 | Um evento em backoff de até 12h trava a entrega dos eventos seguintes do mesmo pedido, ou quebra a ordem por pedido | Média | Alto | Fechar RFC-QA-06 antes do FDD e documentar o comportamento escolhido no portal | Tensão entre [ADR-003](./adrs/ADR-003-worker-unico-e-ordem-por-pedido.md) e [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md) |
-| RFC-RISK-02 | Prazo inconsistente: "fim do trimestre" × "fim de novembro" × três sprints mais pelo menos dois dias de revisão de segurança | Alta | Alto | Marcos confirma a data com o cliente ([09:47]); a revisão da Sofia é reservada no cronograma desde o início | [09:00], [09:45] Marcos; [09:46] Sofia; [09:47] Larissa |
+| RFC-RISK-02 | Prazo inconsistente: "fim do trimestre" × "fim de novembro" × três sprints mais pelo menos dois dias de revisão de segurança | Alta | Alto | Marcos confirma a data com o cliente ([09:47] Marcos); a revisão da Sofia é reservada no cronograma desde o início | [09:00] Marcos, [09:45] Marcos; [09:46] Sofia; [09:47] Larissa |
 | RFC-RISK-03 | O replay da DLQ exige ADMIN, mas o registro público aceita `role: ADMIN`, então qualquer pessoa obtém o papel | Alta | Alto | Restringir a escolha de role no registro antes do deploy; levar o ponto à revisão de segurança | `src/modules/auth/auth.routes.ts:10`, `src/modules/auth/auth.schemas.ts:7` |
 | RFC-RISK-04 | Um usuário de um cliente lista ou altera webhooks, secrets e entregas de outro cliente | Alta | Alto | Fechar RFC-QA-08 antes de expor o CRUD aos clientes | Lacuna do diagnóstico; [09:37] Sofia |
 | RFC-RISK-05 | Um request capturado é reenviado com outro timestamp, porque o timestamp não é assinado | Média | Médio | Fechar RFC-QA-05 na revisão de segurança | Lacuna do diagnóstico; [09:44] Diego |

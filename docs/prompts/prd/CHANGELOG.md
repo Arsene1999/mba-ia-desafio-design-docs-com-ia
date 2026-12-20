@@ -10,6 +10,22 @@ O prompt segue versionamento semântico:
 
 Ao alterar o prompt, suba o campo `versao` no cabeçalho de `prd.md` e registre a mudança aqui, a mais recente no topo.
 
+## [1.1.0] - 2026-12-20
+
+Revisão crítica do `docs/PRD.md` gerado na 1.0.0, que tinha passado na autochecagem mas tinha problemas de profundidade.
+
+### Alterado
+
+- **Contagem de palavras:** passa a excluir os delimitadores de tabela. O `wc -w` puro contava cerca de 600 pipes como palavras, e o corte para caber no teto removeu conteúdo real, como uma mitigação.
+- **Riscos:** cada linha traz mitigação acionável e origem primária (reunião ou código). A regra "reaproveitar por ID, sem reescrever" gerava linhas vazias, como "Ver RFC-RISK-02" na mitigação e um ID de documento como origem.
+- **Estratégia de testes:** de bullets para tabela com o que cada validação prova, quando e quem; todo objetivo é validado por pelo menos uma linha.
+
+### Adicionado
+
+- **Citações:** um colchete por falante, sem intervalos nem timestamp sem nome. O PRD herdava os agrupamentos do resumo (`[hh:mm–hh:mm] A, B`), a mesma origem do timestamp inexistente achado pelo Tracker.
+- **Comportamento, não mecanismo:** objetivos e requisitos não funcionais descrevem o que se observa, não o worker, o intervalo de leitura ou o processo.
+- **Autochecagem:** três itens novos para essas regras.
+
 ## [1.0.0] - 2026-12-20
 
 ### Adicionado

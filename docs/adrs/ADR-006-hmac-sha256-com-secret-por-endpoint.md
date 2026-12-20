@@ -13,10 +13,10 @@ Hoje o projeto não tem nenhum código de assinatura nem de geração de segredo
 
 ## Decisão
 
-1. O **corpo do request** é assinado com **HMAC-SHA256**, e a assinatura vai no header **`X-Signature`** ([09:20] Sofia). Sofia: "Decidido: HMAC-SHA256 sobre o corpo do request, secret por endpoint, suporte a rotação com grace period de 24h." ([09:22]).
+1. O **corpo do request** é assinado com **HMAC-SHA256**, e a assinatura vai no header **`X-Signature`** ([09:20] Sofia). Sofia: "Decidido: HMAC-SHA256 sobre o corpo do request, secret por endpoint, suporte a rotação com grace period de 24h." ([09:22] Sofia).
 2. Cada endpoint de webhook tem uma **secret única**, não uma secret global da plataforma ([09:21] Sofia).
 3. A secret é **gerada pela plataforma e devolvida na criação** do webhook ([09:31] Marcos).
-4. A tabela de configuração de webhook guarda url, secret, `customer_id` e estado ativo ([09:21] Bruno, Sofia).
+4. A tabela de configuração de webhook guarda url, secret, `customer_id` e estado ativo ([09:21] Bruno, [09:21] Sofia).
 5. A secret é **rotacionável pela API**. Após a rotação, a antiga continua válida por **24 horas** em paralelo e depois deixa de valer ([09:21] Sofia).
 6. A URL do webhook tem que ser `https`. URL `http` é recusada com erro de validação no schema Zod ([09:23] Sofia). Isso é validação, não decisão arquitetural própria (palavras da Sofia).
 7. O código de HMAC e de geração de secret passa por revisão de segurança da Sofia, com pelo menos dois dias úteis, antes do deploy ([09:46] Sofia).
@@ -54,5 +54,5 @@ Aceitamos o custo de gerenciar uma secret por endpoint, com rotação e carênci
 
 ## Referências
 
-- Reunião: [09:19] Sofia; [09:20] Sofia; [09:21] Sofia, Bruno; [09:22] Diego, Sofia; [09:23] Sofia; [09:31] Marcos; [09:37] Sofia; [09:44] Diego; [09:46] Sofia; [09:48] Larissa.
+- Reunião: [09:19] Sofia; [09:20] Sofia; [09:21] Sofia, [09:21] Bruno; [09:22] Diego, [09:22] Sofia; [09:23] Sofia; [09:31] Marcos; [09:37] Sofia; [09:44] Diego; [09:46] Sofia; [09:48] Larissa.
 - Código: `src/shared/logger/index.ts:4-11`; `prisma/schema.prisma:25-38`.

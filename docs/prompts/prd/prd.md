@@ -1,6 +1,6 @@
 ---
 prompt: prd
-versao: 1.0.0
+versao: 1.1.0
 data: 2026-12-20
 ---
 **Fonte da reunião:** leia na íntegra o resumo @docs/prompts/first_interactions/transcricao-resumo.md. Só leia o `TRANSCRICAO.md` se o resumo não existir; nesse caso, avise no início da resposta que usou a transcrição. Nos dois casos, as citações usam o `[hh:mm] Nome` original da fala.
@@ -62,8 +62,9 @@ Na resposta, mostre o mesmo conteúdo do arquivo e o caminho dele. Depois pare e
 
 ### Regras de densidade e concisão (obrigatórias, valem para todo o documento)
 
-- **Teto global:** o `docs/PRD.md` final tem entre **1.500 e 2.500 palavras**, contadas com `wc -w` sobre o arquivo inteiro. Se passar do teto, corte prosa antes de cortar tabelas, IDs ou origens.
+- **Teto global:** o `docs/PRD.md` final tem entre **1.500 e 2.500 palavras**, contadas sem os delimitadores de tabela: `sed 's/|/ /g' docs/PRD.md | grep -vE '^[ :-]*$' | wc -w`. O `wc -w` puro conta cada `|` como palavra e infla a contagem em centenas. Se passar do teto, corte prosa antes de cortar tabelas, IDs, origens ou mitigações.
 - **Prefira tabelas e listas:** itens de lista com no máximo **25 palavras**; parágrafos narrativos com no máximo **4 linhas**.
+- **Comportamento, não mecanismo:** objetivos e requisitos não funcionais descrevem o que o público ou a operação observa (tempo, ordem, perda, disponibilidade), nunca o mecanismo que o produz (processo, intervalo de leitura, quantidade de workers, tabela). O mecanismo fica no ADR.
 - **Linguagem de produto:** sem nomes de tabela, colunas, rotas, códigos de erro, nomes de classe ou trechos de código. Termos técnicos só quando forem o próprio requisito (por exemplo, um tipo de garantia ou de autenticação decidido na reunião), em uma linha, com link para o ADR.
 - **Linke, não reexplique:** decisão, arquitetura ou contrato que já está no RFC, nos ADRs ou no FDD aparece em 1 linha, com link. O racional fica no ADR.
 - **Uma regra, um lugar:** cada valor aparece por extenso em uma seção só; as outras citam o ID (`PRD-FR-NN`, `PRD-NFR-NN` etc.).
@@ -147,7 +148,7 @@ Crie `docs/PRD.md`, substituindo o conteúdo provisório. Siga **exatamente** es
 ## 10. Riscos e mitigação
 | ID | Risco | Probabilidade | Impacto | Mitigação | Origem |
 |---|---|---|---|---|---|
-| PRD-RISK-01 | ... | Alta/Média/Baixa | Alto/Médio/Baixo | <1 linha> | `[hh:mm] Nome`, `RFC-RISK-NN` ou `FDD-RISK-NN` |
+| PRD-RISK-01 | ... | Alta/Média/Baixa | Alto/Médio/Baixo | <ação concreta em 1 linha; o ID do RFC ou do FDD vai entre parênteses> | `[hh:mm] Nome` ou caminho de código |
 
 ## 11. Critérios de aceitação
 | ID | Critério (Dado / Quando / Então) | Cobre | Verificação técnica |
@@ -155,7 +156,9 @@ Crie `docs/PRD.md`, substituindo o conteúdo provisório. Siga **exatamente** es
 | PRD-CA-01 | <comportamento observável pelo público> | PRD-FR-NN | `FDD-CA-NN` |
 
 ## 12. Estratégia de testes e validação
-- <5 a 8 bullets: como validar o produto antes e depois da entrega (testes automatizados, citando os `FDD-CA-NN`; revisões exigidas na reunião; validação com o público que pediu a feature; acompanhamento das métricas da seção 4), cada um com origem ou "(proposto)".>
+| Validação | O que prova | Quando | Responsável | Origem |
+|---|---|---|---|---|
+| <testes automatizados (`FDD-CA-NN`), revisões exigidas na reunião, validação com o público, acompanhamento das métricas> | <IDs `PRD-FR`, `PRD-CA` ou `PRD-OBJ`> | <momento> | <papel ou pessoa da reunião> | `[hh:mm] Nome` ou "(proposto)" |
 ````
 
 ### Limites por seção
@@ -164,9 +167,9 @@ Crie `docs/PRD.md`, substituindo o conteúdo provisório. Siga **exatamente** es
 |---|---|
 | 1. Resumo | Até 120 palavras. |
 | 2. Problema | De 3 a 5 bullets. |
-| 3, 4, 6 a 11 | Só tabelas, 1 linha por item. |
+| 3, 4, 6 a 12 | Só tabelas, 1 linha por item. |
 | 5. Escopo | "Incluso" em lista de 1 linha por item; "Fora de escopo" em tabela. |
-| 12. Testes | De 5 a 8 bullets. |
+| 12. Testes | De 5 a 8 linhas; todo objetivo da seção 4 é validado por pelo menos uma. |
 
 ### Regras de conteúdo
 
@@ -177,11 +180,12 @@ Crie `docs/PRD.md`, substituindo o conteúdo provisório. Siga **exatamente** es
 - **Requisitos não funcionais:** cada valor numérico é exatamente o dito na reunião ou o registrado num ADR. Sem números de mercado.
 - **Fora de escopo:** pelo menos 3 itens, com pelo menos 2 **explicitamente descartados ou adiados na reunião**, cada um com timestamp e a situação (descartado ou adiado). Item fora de escopo nunca aparece como requisito, objetivo ou critério de aceitação.
 - **Decisões e trade-offs:** só as decisões que mudam o que o público recebe ou precisa fazer. Uma linha por decisão, com link para o ADR, sem reescrever o racional.
-- **Riscos:** pelo menos 3, cada um com probabilidade, impacto e mitigação. O mínimo do enunciado é 2. Inclua os riscos de produto e de prazo da fase 1 e reaproveite os do RFC e do FDD **por ID**, sem reescrevê-los.
+- **Riscos:** pelo menos 3, cada um com probabilidade, impacto e mitigação. O mínimo do enunciado é 2. Inclua os riscos de produto e de prazo da fase 1 e os do RFC e do FDD que afetam o produto. Cada linha traz o risco em termos de produto, uma **mitigação acionável própria** e a origem primária (reunião ou código); o ID do RFC ou do FDD entra só como referência cruzada. "Ver RFC-RISK-NN" não é mitigação, e um ID de documento não é origem.
 - **Critérios de aceitação:** observáveis pelo público (o que ele vê ou recebe), cada um ligado a um `PRD-FR-NN` e, quando houver, ao `FDD-CA-NN` que o verifica tecnicamente. Todo requisito funcional "Must" tem pelo menos um critério.
 - **Testes e validação:** reaproveite os critérios técnicos do FDD por ID e as revisões e validações citadas na reunião. Não invente programa piloto, beta ou pesquisa com usuário que a reunião não mencionou; se propuser, marque "(proposto)".
 - **Consistência:** nada no PRD contradiz RFC, ADRs ou FDD. Quando a reunião divergir do código, siga o código, como os outros documentos fazem, e registre a divergência em 1 linha.
 - **Links:** relativos a partir de `docs/` (`./RFC.md`, `./FDD.md`, `./adrs/ADR-NNN-titulo.md`). Confirme que cada arquivo linkado existe.
+- **Citações:** cada fala é citada no formato `[hh:mm] Nome`, um colchete por falante: sem intervalos (`[hh:mm–hh:mm]`), sem dois nomes num colchete (`[hh:mm] A, B`) e sem timestamp sem nome. Agrupamentos do resumo da reunião são desfeitos na fala exata de cada pessoa.
 - **Rastreabilidade:** toda linha de tabela tem origem: `[hh:mm] Nome`, `arquivo:linha`, link de ADR, ID do RFC ou do FDD, ou a marca "(proposto)". Sem origem, remova.
 - **IDs estáveis:** use `PRD-OBJ-NN`, `PRD-OOS-NN`, `PRD-FR-NN`, `PRD-NFR-NN`, `PRD-DEC-NN`, `PRD-DEP-NN`, `PRD-RISK-NN` e `PRD-CA-NN`. O Tracker vai referenciar esses IDs.
 
@@ -189,7 +193,7 @@ Crie `docs/PRD.md`, substituindo o conteúdo provisório. Siga **exatamente** es
 
 Ao terminar, me devolva:
 
-1. O caminho do arquivo criado, a versão deste prompt usada (campo `versao`), se ADRs, RFC e FDD foram lidos ou gerados, e a **contagem de palavras** (`wc -w docs/PRD.md`).
+1. O caminho do arquivo criado, a versão deste prompt usada (campo `versao`), se ADRs, RFC e FDD foram lidos ou gerados, e a **contagem de palavras** (comando da regra de teto).
 
 2. Uma checagem item a item, contra os critérios de aceite do PRD no enunciado e as regras deste prompt:
 
@@ -209,6 +213,12 @@ Ao terminar, me devolva:
 
    - [ ] Nenhum detalhe de implementação (tabelas, rotas, códigos de erro, classes, código)
 
-   - [ ] Contagem entre 1.500 e 2.500 palavras (diga o número)
+   - [ ] Contagem entre 1.500 e 2.500 palavras, sem os delimitadores de tabela (diga o número)
+
+   - [ ] Toda citação é `[hh:mm] Nome` de um único falante, sem intervalos (diga quantas verificou)
+
+   - [ ] Toda mitigação é uma ação, e toda origem de risco é reunião ou código
+
+   - [ ] Objetivos e requisitos não funcionais descrevem comportamento, não mecanismo
 
 3. Toda afirmação que você não conseguiu rastrear e por isso removeu, o que foi cortado para caber no teto e as divergências encontradas entre RFC, ADRs e FDD.

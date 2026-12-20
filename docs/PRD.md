@@ -25,12 +25,12 @@ A plataforma passa a avisar os clientes B2B, por webhook de saída, quando o sta
 
 | Público | Necessidade | Cenário de uso | Origem |
 |---|---|---|---|
-| Clientes B2B integradores | Saber da mudança de status sem polling | Recebem o aviso só dos status que escolheram | [09:00], [09:33] Marcos |
+| Clientes B2B integradores | Saber da mudança de status sem polling | Recebem o aviso só dos status que escolheram | [09:00] Marcos, [09:33] Marcos |
 | Desenvolvedores dos clientes | Confiar no aviso e tratar repetições | Validam a assinatura, deduplicam pelo id do evento e identificam qual cadastro recebeu | [09:19] Sofia, [09:25] Diego, [09:44] Sofia |
 | Usuários autenticados da plataforma | Configurar webhooks pela API | Mantêm webhooks, rotacionam a secret e consultam entregas | [09:32] Marcos, [09:33] Bruno, [09:34] Marcos |
-| Administradores (ADMIN) | Recuperar eventos não entregues | Reprocessam um evento da DLQ, com registro de quem fez | [09:18] Diego, [09:36] Larissa, Sofia |
+| Administradores (ADMIN) | Recuperar eventos não entregues | Reprocessam um evento da DLQ, com registro de quem fez | [09:18] Diego, [09:36] Sofia, [09:36] Larissa |
 | Segurança | Aprovar assinatura e secrets antes do deploy | Revisa o código de HMAC e de geração de secret | [09:46] Sofia |
-| Produto (portal de desenvolvedor) | Orientar a integração dos clientes | Documenta a integração e a deduplicação em destaque | [09:26], [09:40] Marcos |
+| Produto (portal de desenvolvedor) | Orientar a integração dos clientes | Documenta a integração e a deduplicação em destaque | [09:26] Marcos, [09:40] Marcos |
 
 ## 4. Objetivos e métricas de sucesso
 
@@ -38,7 +38,7 @@ A plataforma passa a avisar os clientes B2B, por webhook de saída, quando o sta
 |---|---|---|---|---|
 | PRD-OBJ-01 | Entrega em "tempo real" | Da mudança de status à resposta 2xx, nos logs de entrega | **< 10 s** sem retry | [09:02] Marcos; polling de 2 s em [09:10] Larissa |
 | PRD-OBJ-02 | Nenhum evento perdido | Mudanças de status com webhook interessado sem evento registrado | **0** | [09:40] Bruno |
-| PRD-OBJ-03 | Tolerar o cliente fora do ar | Janela coberta pelas tentativas antes da DLQ | **≈ 15 h** | [09:17] Diego, Larissa |
+| PRD-OBJ-03 | Tolerar o cliente fora do ar | Maior indisponibilidade do cliente recuperada só pelas novas tentativas, sem replay manual | **≈ 15 h** | [09:17] Diego, [09:17] Larissa |
 | PRD-OBJ-04 | Adoção pelos clientes que pediram | Solicitantes com webhook ativo recebendo entregas | **3 de 3** (proposto) | Número em [09:00] Marcos |
 | PRD-OBJ-05 | Entrega no prazo estimado | Sprints até o deploy, com revisão de segurança concluída | **3 sprints**, revisão de **≥ 2 dias úteis** | [09:47] Larissa, [09:46] Sofia |
 | PRD-OBJ-06 | Menos polling dos clientes | Chamadas a `GET /orders` dos integrados, antes e depois | Redução sobre a linha de base (proposto) | Motivação em [09:00] Marcos |
@@ -50,54 +50,54 @@ A plataforma passa a avisar os clientes B2B, por webhook de saída, quando o sta
 - Configuração pela API e histórico de entregas (PRD-FR-02 a PRD-FR-06, PRD-FR-08, PRD-FR-09).
 - Evento assinado, identificável e enxuto (PRD-FR-10 a PRD-FR-13).
 - Retry, DLQ e replay auditado (PRD-FR-14 a PRD-FR-16).
-- Documentação no portal de desenvolvedor ([09:26], [09:40] Marcos).
+- Documentação no portal de desenvolvedor ([09:26] Marcos, [09:40] Marcos).
 
 ### Fora de escopo
 | ID | Item | Situação | Motivo | Origem |
 |---|---|---|---|---|
 | PRD-OOS-01 | Email ao cliente quando o webhook falha | Adiado (próxima fase) | Medir o impacto primeiro | [09:37] Larissa, [09:38] Marcos |
-| PRD-OOS-02 | Rate limiting de saída | Adiado ("observar e decidir depois") | Só se virar problema | [09:38–09:39] Diego, Larissa |
-| PRD-OOS-03 | Dashboard visual para o cliente | Descartado nesta feature | "Só endpoints"; projeto separado do frontend | [09:39–09:40] Marcos, Larissa |
+| PRD-OOS-02 | Rate limiting de saída | Adiado ("observar e decidir depois") | Só se virar problema | [09:38] Diego, [09:39] Larissa |
+| PRD-OOS-03 | Dashboard visual para o cliente | Descartado nesta feature | "Só endpoints"; projeto separado do frontend | [09:39] Marcos, [09:40] Larissa |
 | PRD-OOS-04 | Arquivamento de entregas antigas | Fora do escopo | Não faz parte da feature | [09:08] Diego |
 | PRD-OOS-05 | Vários workers em paralelo | Adiado | "Problema do futuro" | [09:13] Diego |
 | PRD-OOS-06 | Entrega exactly-once | Descartado | Exigiria coordenação dos dois lados | [09:25] Diego |
-| PRD-OOS-07 | Restringir a configuração por role | Adiado | "Mais pra frente a gente pode endurecer" | [09:36–09:37] Marcos, Sofia |
+| PRD-OOS-07 | Restringir a configuração por role | Adiado | "Mais pra frente a gente pode endurecer" | [09:36] Marcos, [09:37] Sofia |
 
 ## 6. Requisitos funcionais
 
 | ID | Requisito | Prioridade | Origem | Detalhe técnico |
 |---|---|---|---|---|
-| PRD-FR-01 | O sistema notifica o cliente quando o status de um pedido dele muda | Must | [09:00], [09:02] Marcos | [ADR-001](./adrs/ADR-001-outbox-no-mysql.md), FDD-FLUXO-01 |
+| PRD-FR-01 | O sistema notifica o cliente quando o status de um pedido dele muda | Must | [09:00] Marcos, [09:02] Marcos | [ADR-001](./adrs/ADR-001-outbox-no-mysql.md), FDD-FLUXO-01 |
 | PRD-FR-02 | O usuário cadastra um webhook com URL e a lista de status que quer receber | Must | [09:31] Marcos | FDD-CONTRATO-01 |
 | PRD-FR-03 | A plataforma gera a secret do webhook e a devolve na criação | Must | [09:31] Marcos, [09:21] Sofia | [ADR-006](./adrs/ADR-006-hmac-sha256-com-secret-por-endpoint.md) |
 | PRD-FR-04 | O usuário edita um webhook | Must | [09:33] Bruno | FDD-CONTRATO-04 |
 | PRD-FR-05 | O usuário remove um webhook | Must | [09:33] Bruno | FDD-CONTRATO-05 |
 | PRD-FR-06 | O usuário lista os webhooks de um cliente | Must | [09:33] Bruno | FDD-CONTRATO-02 |
-| PRD-FR-07 | Cada webhook recebe só os status escolhidos; sem interessado, nada é enviado | Must | [09:33] Marcos, [09:34] Bruno, Diego | [ADR-001](./adrs/ADR-001-outbox-no-mysql.md) |
+| PRD-FR-07 | Cada webhook recebe só os status escolhidos; sem interessado, nada é enviado | Must | [09:33] Marcos, [09:34] Bruno, [09:34] Diego | [ADR-001](./adrs/ADR-001-outbox-no-mysql.md) |
 | PRD-FR-08 | O usuário rotaciona a secret pela API, e a anterior vale por mais 24 h | Must | [09:21] Sofia | [ADR-006](./adrs/ADR-006-hmac-sha256-com-secret-por-endpoint.md), FDD-CONTRATO-06 |
 | PRD-FR-09 | O usuário consulta as últimas 100 entregas de um webhook: sucesso ou falha, payload, resposta e tempo | Must | [09:34] Marcos | FDD-CONTRATO-07 |
-| PRD-FR-10 | Cada envio é assinado com HMAC-SHA256 para o cliente validar origem e integridade | Must | [09:19–09:22] Sofia | [ADR-006](./adrs/ADR-006-hmac-sha256-com-secret-por-endpoint.md) |
+| PRD-FR-10 | Cada envio é assinado com HMAC-SHA256 para o cliente validar origem e integridade | Must | [09:19] Sofia, [09:22] Sofia | [ADR-006](./adrs/ADR-006-hmac-sha256-com-secret-por-endpoint.md) |
 | PRD-FR-11 | Cada evento tem um id único, igual em todos os reenvios, para deduplicação | Must | [09:25] Diego, [09:26] Larissa | [ADR-005](./adrs/ADR-005-entrega-at-least-once-com-x-event-id.md) |
-| PRD-FR-12 | Cada envio informa qual webhook o recebeu | Should | [09:44–09:45] Sofia, Diego | [ADR-007](./adrs/ADR-007-contrato-do-evento-payload-e-headers.md) |
+| PRD-FR-12 | Cada envio informa qual webhook o recebeu | Should | [09:44] Sofia, [09:45] Diego | [ADR-007](./adrs/ADR-007-contrato-do-evento-payload-e-headers.md) |
 | PRD-FR-13 | O evento traz um retrato enxuto do pedido no momento da mudança, sem os itens | Must | [09:43] Diego, [09:52] Larissa | [ADR-007](./adrs/ADR-007-contrato-do-evento-payload-e-headers.md), FDD-CONTRATO-10 |
-| PRD-FR-14 | Entregas com falha são retentadas em 5 tentativas: 1m, 5m, 30m, 2h, 12h | Must | [09:17] Diego, Larissa | [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md), FDD-FLUXO-03 |
-| PRD-FR-15 | Eventos que esgotam as tentativas ficam numa DLQ com payload, motivo e horário | Must | [09:17–09:18] Larissa, Diego | [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md), FDD-FLUXO-04 |
-| PRD-FR-16 | Um ADMIN reprocessa um evento da DLQ, e fica registrado quem fez | Must | [09:18] Diego, [09:35–09:36] Larissa, Sofia | FDD-CONTRATO-08 |
+| PRD-FR-14 | Entregas com falha são retentadas em 5 tentativas: 1m, 5m, 30m, 2h, 12h | Must | [09:17] Diego, [09:17] Larissa | [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md), FDD-FLUXO-03 |
+| PRD-FR-15 | Eventos que esgotam as tentativas ficam numa DLQ com payload, motivo e horário | Must | [09:17] Larissa, [09:18] Diego | [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md), FDD-FLUXO-04 |
+| PRD-FR-16 | Um ADMIN reprocessa um evento da DLQ, e fica registrado quem fez | Must | [09:18] Diego, [09:35] Larissa, [09:36] Sofia | FDD-CONTRATO-08 |
 
 ## 7. Requisitos não funcionais
 
 | ID | Categoria | Requisito | Meta | Origem |
 |---|---|---|---|---|
-| PRD-NFR-01 | Desempenho | Intervalo de leitura dos eventos pendentes | 2 s | [09:10] Larissa, Marcos |
+| PRD-NFR-01 | Desempenho | Espera máxima entre a mudança de status e o início do envio | 2 s | [09:10] Marcos, [09:10] Larissa |
 | PRD-NFR-02 | Confiabilidade | Mudança de status e registro do evento acontecem juntos ou não acontecem | Atômico | [09:40] Bruno, [09:41] Diego |
-| PRD-NFR-03 | Confiabilidade | Garantia de entrega at-least-once | — | [09:24] Diego, [09:26] Larissa |
-| PRD-NFR-04 | Confiabilidade | Ordem garantida só por pedido, com um único worker | Sem ordem global | [09:12] Diego, [09:13] Larissa |
-| PRD-NFR-05 | Confiabilidade | Tempo máximo de resposta do cliente; acima disso, conta como falha | 10 s | [09:42] Sofia, Diego |
-| PRD-NFR-06 | Confiabilidade | O envio não depende do processo da API | Processo separado | [09:11] Diego |
+| PRD-NFR-03 | Confiabilidade | Todo aviso é entregue pelo menos uma vez; repetições são possíveis | — | [09:24] Diego, [09:26] Larissa |
+| PRD-NFR-04 | Confiabilidade | Avisos de um mesmo pedido chegam na ordem das mudanças; entre pedidos não há ordem garantida | Ordem por pedido | [09:12] Diego, [09:13] Larissa |
+| PRD-NFR-05 | Confiabilidade | Tempo máximo de resposta do cliente; acima disso, conta como falha | 10 s | [09:42] Sofia, [09:42] Diego |
+| PRD-NFR-06 | Confiabilidade | Um reinício da API não interrompe nem perde envios | Envio isolado da API | [09:11] Diego |
 | PRD-NFR-07 | Segurança | URL do webhook só https | — | [09:23] Sofia |
 | PRD-NFR-08 | Segurança | Uma secret por webhook, nunca global | — | [09:21] Sofia |
 | PRD-NFR-09 | Segurança | Replay da DLQ só por ADMIN; configuração aberta a autenticados "por enquanto" | — | [09:36] Larissa, [09:37] Sofia |
-| PRD-NFR-10 | Capacidade | Evento acima do limite gera erro em vez de ser truncado | 64 KB | [09:23] Sofia, [09:24] Diego, Larissa |
+| PRD-NFR-10 | Capacidade | Evento acima do limite gera erro em vez de ser truncado | 64 KB | [09:23] Sofia, [09:24] Diego, [09:24] Larissa |
 | PRD-NFR-11 | Operação | Sem infraestrutura nova, reaproveitando os padrões do projeto | — | [09:07] Diego, [09:30] Larissa |
 
 ## 8. Decisões e trade-offs principais
@@ -116,11 +116,11 @@ A plataforma passa a avisar os clientes B2B, por webhook de saída, quando o sta
 
 | ID | Dependência | Tipo | Impacto se faltar | Origem |
 |---|---|---|---|---|
-| PRD-DEP-01 | Revisão de segurança (HMAC e secret), ≥ 2 dias úteis, agendada antes do deploy | Interna | Sem deploy | [09:46], [09:49] Sofia |
-| PRD-DEP-02 | Portal de desenvolvedor com at-least-once em destaque | Interna | Clientes integram errado | [09:26], [09:40] Marcos |
+| PRD-DEP-01 | Revisão de segurança (HMAC e secret), ≥ 2 dias úteis, agendada antes do deploy | Interna | Sem deploy | [09:46] Sofia, [09:49] Sofia |
+| PRD-DEP-02 | Portal de desenvolvedor com at-least-once em destaque | Interna | Clientes integram errado | [09:26] Marcos, [09:40] Marcos |
 | PRD-DEP-03 | Confirmação do prazo com a Atlas | Interna | Meta de prazo indefinida | [09:47] Marcos |
 | PRD-DEP-04 | Mudança no fluxo de status do time de Pedidos | Interna | Nenhum evento nasce | [09:40] Bruno; FDD-INT-01 |
-| PRD-DEP-05 | Novo processo de envio para operar | Interna | Nenhum aviso sai | [09:11] Diego, Larissa |
+| PRD-DEP-05 | Novo processo de envio para operar | Interna | Nenhum aviso sai | [09:11] Diego, [09:11] Larissa |
 | PRD-DEP-06 | Corrigir o registro público que aceita o papel ADMIN | Interna | A restrição do replay não protege | `src/modules/auth/auth.schemas.ts:7`; RFC-RISK-03 |
 | PRD-DEP-07 | Listagem da DLQ para o ADMIN achar o evento | Interna | Replay inviável na prática | FDD-CONTRATO-09 (proposto) |
 | PRD-DEP-08 | Cliente expõe endpoint https, valida a assinatura e deduplica | Externa | Avisos rejeitados ou duplicados | [09:23] Sofia, [09:25] Diego |
@@ -129,13 +129,13 @@ A plataforma passa a avisar os clientes B2B, por webhook de saída, quando o sta
 
 | ID | Risco | Probabilidade | Impacto | Mitigação | Origem |
 |---|---|---|---|---|---|
-| PRD-RISK-01 | Perder a Atlas para o concorrente por atraso | Média | Alto | Confirmar a data (PRD-DEP-03) | [09:00] Marcos |
-| PRD-RISK-02 | Prazo pedido incompatível com a estimativa | Alta | Alto | Ver RFC-RISK-02 | RFC-RISK-02 |
-| PRD-RISK-03 | Cliente que não deduplica processa o mesmo aviso duas vezes | Média | Médio | Destaque no portal (PRD-DEP-02) | [09:25] Sofia; ADR-005 |
-| PRD-RISK-04 | Eventos parados na DLQ sem ninguém perceber (email adiado) | Média | Médio | Alertas de DLQ do FDD (seção 8) | ADR-004; [09:37] Larissa |
-| PRD-RISK-05 | Evento em retry atrasa os seguintes do mesmo pedido | Média | Alto | Ver RFC-RISK-01 | RFC-RISK-01 |
-| PRD-RISK-06 | Qualquer pessoa obtém o papel ADMIN | Alta | Alto | PRD-DEP-06 antes do deploy | RFC-RISK-03 |
-| PRD-RISK-07 | Um cliente vê ou altera webhooks de outro | Alta | Alto | Não expor a configuração a clientes antes de RFC-QA-08 | RFC-RISK-04 |
+| PRD-RISK-01 | Perder a Atlas para o concorrente por atraso | Média | Alto | Confirmar a data com a Atlas e atualizar os clientes no mesmo dia (PRD-DEP-03) | [09:00] Marcos, [09:49] Marcos |
+| PRD-RISK-02 | Prazo pedido (fim de novembro) menor que a estimativa de 3 sprints com a revisão de segurança | Alta | Alto | Renegociar a data com a Atlas e reservar a revisão no cronograma desde o início (RFC-RISK-02) | [09:45] Marcos, [09:46] Sofia, [09:47] Larissa |
+| PRD-RISK-03 | Cliente que não deduplica processa o mesmo aviso duas vezes | Média | Médio | Destacar a deduplicação no portal de desenvolvedor (PRD-DEP-02) | [09:25] Sofia, [09:26] Marcos |
+| PRD-RISK-04 | Eventos parados na DLQ sem ninguém perceber (email adiado) | Média | Médio | Alerta interno a cada evento que cai na DLQ (proposto; FDD, seção 8) | [09:18] Diego, [09:37] Larissa |
+| PRD-RISK-05 | Um aviso em nova tentativa atrasa em até 12 h os avisos seguintes do mesmo pedido | Média | Alto | Validar na revisão de design o comportamento proposto no FDD e publicá-lo no portal (RFC-RISK-01) | [09:13] Larissa, [09:17] Larissa |
+| PRD-RISK-06 | Qualquer pessoa se cadastra como ADMIN e reprocessa eventos da DLQ | Alta | Alto | Restringir o papel no cadastro antes do deploy e levar o ponto à revisão de segurança (PRD-DEP-06, RFC-RISK-03) | `src/modules/auth/auth.schemas.ts`; [09:36] Sofia |
+| PRD-RISK-07 | Um usuário vê ou altera webhooks, secrets e entregas de outro cliente | Alta | Alto | Manter a configuração em uso interno até definir o vínculo entre usuário e cliente (RFC-QA-08, RFC-RISK-04) | `prisma/schema.prisma`; [09:37] Sofia |
 
 ## 11. Critérios de aceitação
 
@@ -156,10 +156,12 @@ A plataforma passa a avisar os clientes B2B, por webhook de saída, quando o sta
 
 ## 12. Estratégia de testes e validação
 
-- **Testes automatizados:** FDD-CA-01 a FDD-CA-12 ([FDD](./FDD.md), seção 11).
-- **Ponta a ponta:** testes de ponta a ponta previstos na estimativa ([09:46] Larissa).
-- **Revisão de segurança:** PRD-DEP-01 ([09:46] Sofia).
-- **Revisão do design:** sessão com Bruno e Diego antes de começar a codar ([09:50] Larissa).
-- **Validação com os clientes:** acompanhar a integração dos três solicitantes, para PRD-OBJ-04 (proposto).
-- **Métricas:** logs e alertas do FDD (seção 8), para PRD-OBJ-01 a PRD-OBJ-03.
-- **Linha de base:** medir o polling antes do lançamento, para PRD-OBJ-06 (proposto).
+| Validação | O que prova | Quando | Responsável | Origem |
+|---|---|---|---|---|
+| Testes automatizados (FDD-CA-01 a FDD-CA-12) | PRD-FR-01 a PRD-FR-16, PRD-CA-01 a PRD-CA-12 | Em cada sprint | Engenharia | [FDD](./FDD.md), seção 11 |
+| Testes ponta a ponta, da mudança de status ao aviso | PRD-CA-01, PRD-CA-12 | Com a integração no fluxo de pedidos | Engenharia | [09:46] Larissa |
+| Revisão de segurança | PRD-FR-03, PRD-FR-08, PRD-FR-10 | ≥ 2 dias úteis antes do deploy | Sofia | [09:46] Sofia |
+| Revisão do design | Coerência entre PRD, RFC e FDD | Antes de codar | Larissa, Bruno, Diego | [09:50] Larissa |
+| Acompanhamento dos três solicitantes | PRD-OBJ-04 | Após o deploy | Marcos | (proposto) |
+| Logs e alertas em produção (FDD, seção 8) | PRD-OBJ-01 a PRD-OBJ-03 | Contínuo após o deploy | Engenharia | (proposto) |
+| Linha de base do polling | PRD-OBJ-06 | Antes do lançamento | Produto | (proposto) |

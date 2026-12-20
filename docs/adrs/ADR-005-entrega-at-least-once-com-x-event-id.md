@@ -13,7 +13,7 @@ A combinação de outbox ([ADR-001](./ADR-001-outbox-no-mysql.md)) com retry ([A
 
 1. A plataforma garante **at-least-once**: o cliente pode receber o mesmo evento mais de uma vez ([09:24] Diego).
 2. Cada evento carrega o header **`X-Event-Id`** com um **UUID gerado quando o evento entra na outbox**, único por evento ([09:25] Diego).
-3. A **deduplicação é responsabilidade do cliente**, pelo `event_id` ([09:25] Diego). Larissa: "At-least-once com X-Event-Id pra dedup do lado do cliente. Decisão." ([09:26]).
+3. A **deduplicação é responsabilidade do cliente**, pelo `event_id` ([09:25] Diego). Larissa: "At-least-once com X-Event-Id pra dedup do lado do cliente. Decisão." ([09:26] Larissa).
 4. O comportamento será documentado em destaque no portal de desenvolvedor ([09:26] Marcos).
 
 O projeto já tem a dependência `uuid` (`package.json:32`) e usa UUID em todas as PKs (`prisma/schema.prisma:26`).
@@ -43,5 +43,5 @@ Aceitamos que o cliente precise deduplicar eventos em troca de um mecanismo de e
 
 ## Referências
 
-- Reunião: [09:24] Diego; [09:25] Diego, Sofia; [09:26] Marcos, Larissa; [09:42] Diego; [09:48] Larissa.
+- Reunião: [09:24] Diego; [09:25] Diego, [09:25] Sofia; [09:26] Marcos, [09:26] Larissa; [09:42] Diego; [09:48] Larissa.
 - Código: `package.json:32` (`uuid`); `prisma/schema.prisma:26`.

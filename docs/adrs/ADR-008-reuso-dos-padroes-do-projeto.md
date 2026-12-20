@@ -20,7 +20,7 @@ Os padrões transversais já existentes são:
 
 ## Decisão
 
-Larissa: "Decisão: reuso máximo do que já existe. AppError, Pino, error middleware, padrão de módulos, padrão de schemas Zod, padrão de códigos de erro. Webhook fica como módulo igual aos outros." ([09:30]).
+Larissa: "Decisão: reuso máximo do que já existe. AppError, Pino, error middleware, padrão de módulos, padrão de schemas Zod, padrão de códigos de erro. Webhook fica como módulo igual aos outros." ([09:30] Larissa).
 
 1. **Módulo** `src/modules/webhooks` com a mesma estrutura dos demais ([09:27] Bruno). A lógica do worker fica no módulo, em `webhook.worker.ts` ou `webhook.processor.ts`, e o entry point em `src/worker.ts` ([09:28] Bruno; ver [ADR-002](./ADR-002-worker-separado-em-polling.md)).
 2. **Erros** derivados de `AppError`, com códigos de prefixo **`WEBHOOK_`**, por exemplo `WEBHOOK_NOT_FOUND`, `WEBHOOK_INVALID_URL` e `WEBHOOK_SECRET_REQUIRED` ([09:28] Bruno; [09:29] Larissa: "Prefixo WEBHOOK_ pra tudo do módulo.").
@@ -58,5 +58,5 @@ Aceitamos adaptar padrões pensados para HTTP (erros, logger) ao worker em troca
 
 ## Referências
 
-- Reunião: [09:23] Sofia; [09:27] Bruno; [09:28] Bruno; [09:29] Larissa, Bruno; [09:29–09:30] Diego, Bruno; [09:30] Larissa; [09:32] Larissa; [09:36] Larissa; [09:37] Sofia; [09:48] Larissa.
+- Reunião: [09:23] Sofia; [09:27] Bruno; [09:28] Bruno; [09:29] Larissa, [09:29] Bruno; [09:29] Diego, [09:30] Bruno; [09:30] Larissa; [09:32] Larissa; [09:36] Larissa; [09:37] Sofia; [09:48] Larissa.
 - Código: `src/app.ts:26`, `:73`; `src/routes/index.ts:21`; `src/shared/errors/app-error.ts:3`; `src/shared/errors/http-errors.ts:27`, `:33`, `:39`, `:45`, `:55`; `src/middlewares/error.middleware.ts:14`; `src/middlewares/validate.middleware.ts:11`; `src/middlewares/auth.middleware.ts:27`, `:49`; `src/shared/logger/index.ts:4-11`, `:13`, `:20`; `src/shared/http/response.ts:22`; `tests/setup.ts:9-15`; `package.json:10-21`.

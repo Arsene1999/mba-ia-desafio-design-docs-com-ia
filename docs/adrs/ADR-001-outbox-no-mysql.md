@@ -25,9 +25,9 @@ Hoje não há fila, broker nem Redis no projeto. Também não existe nenhuma tab
 ## Decisão
 
 1. Cada mudança de status com webhook interessado grava uma linha na tabela `webhook_outbox` do **MySQL existente**, dentro da **mesma `$transaction`** de `changeStatus` que atualiza `orders` e `order_status_history` ([09:06] Diego, [09:08] Larissa: "Tá decidido então: outbox em MySQL.").
-2. Se a inserção na outbox falhar, a transação inteira sofre rollback: "Não pode ter caso de status mudar e evento não sair" ([09:40] Bruno). Diego: "Se ficar fora da transação, perde a garantia toda" ([09:41]).
-3. A inserção é feita por uma função `publishWebhookEvent(tx, order, fromStatus, toStatus)`. Ela recebe o `tx` da transação corrente e é chamada pelo `order.service`, sem injetar um repository inteiro ([09:41] Bruno, Diego).
-4. O filtro de status de cada webhook é aplicado **na inserção**: "Se nenhum webhook do customer quer aquele status, nem insere" ([09:34] Bruno, Diego).
+2. Se a inserção na outbox falhar, a transação inteira sofre rollback: "Não pode ter caso de status mudar e evento não sair" ([09:40] Bruno). Diego: "Se ficar fora da transação, perde a garantia toda" ([09:41] Diego).
+3. A inserção é feita por uma função `publishWebhookEvent(tx, order, fromStatus, toStatus)`. Ela recebe o `tx` da transação corrente e é chamada pelo `order.service`, sem injetar um repository inteiro ([09:41] Bruno, [09:41] Diego).
+4. O filtro de status de cada webhook é aplicado **na inserção**: "Se nenhum webhook do customer quer aquele status, nem insere" ([09:34] Bruno, [09:34] Diego).
 5. O id da linha é UUID, seguindo o padrão do projeto ([09:51] Larissa). As PKs atuais são `String @id @default(uuid()) @db.Char(36)` (`schema.prisma:26`, `:75`).
 6. A tabela tem índices no status (pendente, processando, falhou, entregue) e em `created_at` ([09:08] Diego).
 7. O envio HTTP fica a cargo de um worker separado ([ADR-002](./ADR-002-worker-separado-em-polling.md)).
@@ -35,7 +35,7 @@ Hoje não há fila, broker nem Redis no projeto. Também não existe nenhuma tab
 ## Alternativas Consideradas
 
 ### Disparo HTTP síncrono no `changeStatus`
-- **Descartada.** Prende a transação ao tempo de resposta do cliente e não permite desfazer a mudança de status se a entrega falhar ([09:04] Bruno). Diego: "Síncrono está fora de questão" ([09:06]).
+- **Descartada.** Prende a transação ao tempo de resposta do cliente e não permite desfazer a mudança de status se a entrega falhar ([09:04] Bruno). Diego: "Síncrono está fora de questão" ([09:06] Diego).
 
 ### Redis Streams / Redis Cluster
 - **Descartada.** Exige subir infraestrutura nova ([09:07] Larissa). Para um time pequeno, "subir Redis Cluster pra isso é overengineering" ([09:07] Diego).
@@ -44,7 +44,7 @@ Hoje não há fila, broker nem Redis no projeto. Também não existe nenhuma tab
 - **Descartada** em favor de uma "função pura recebendo o tx" ([09:41] Diego).
 
 ### Aplicar o filtro de status no envio
-- **Descartada.** Filtrar na inserção evita gravar linhas que ninguém vai consumir ([09:34] Bruno, Diego).
+- **Descartada.** Filtrar na inserção evita gravar linhas que ninguém vai consumir ([09:34] Bruno, [09:34] Diego).
 
 ## Consequências
 
@@ -72,5 +72,5 @@ Aceitamos acoplar a mudança de status à gravação do evento (qualquer falha n
 
 ## Referências
 
-- Reunião: [09:03] Larissa; [09:04] Bruno; [09:06] Diego; [09:07] Larissa, Diego; [09:08] Diego, Larissa; [09:34] Bruno, Diego; [09:40] Bruno; [09:41] Bruno, Diego; [09:48] Larissa; [09:51] Larissa.
+- Reunião: [09:03] Larissa; [09:04] Bruno; [09:06] Diego; [09:07] Larissa, [09:07] Diego; [09:08] Diego, [09:08] Larissa; [09:34] Bruno, [09:34] Diego; [09:40] Bruno; [09:41] Bruno, [09:41] Diego; [09:48] Larissa; [09:51] Larissa.
 - Código: `src/modules/orders/order.service.ts:24`, `:126`, `:131`, `:151-159`; `src/modules/orders/order.status.ts:12`, `:29`, `:33`; `prisma/schema.prisma:26`, `:75`.

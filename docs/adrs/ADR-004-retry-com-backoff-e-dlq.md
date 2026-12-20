@@ -13,9 +13,9 @@ Hoje o projeto não tem nenhum agendamento ou reprocessamento assíncrono. O con
 
 ## Decisão
 
-1. **Retry com backoff:** o intervalo cresce a cada tentativa ([09:15] Diego). São **5 tentativas**, com a progressão **1 minuto, 5 minutos, 30 minutos, 2 horas, 12 horas**, num total de "quase 15 horas entre primeira falha e última tentativa" ([09:17] Diego). Larissa: "Decidido: 5 tentativas, backoff 1m/5m/30m/2h/12h." ([09:17]).
-2. **Timeout de 10 segundos** por chamada HTTP. Um cliente que não responde nesse prazo conta como falha e vai para retry ([09:42] Sofia, Diego).
-3. **DLQ em tabela separada**, `webhook_dead_letter`, e não um status "failed" na própria outbox. Ela guarda o payload, o motivo da falha e o timestamp ([09:17–09:18] Larissa, Diego).
+1. **Retry com backoff:** o intervalo cresce a cada tentativa ([09:15] Diego). São **5 tentativas**, com a progressão **1 minuto, 5 minutos, 30 minutos, 2 horas, 12 horas**, num total de "quase 15 horas entre primeira falha e última tentativa" ([09:17] Diego). Larissa: "Decidido: 5 tentativas, backoff 1m/5m/30m/2h/12h." ([09:17] Larissa).
+2. **Timeout de 10 segundos** por chamada HTTP. Um cliente que não responde nesse prazo conta como falha e vai para retry ([09:42] Sofia, [09:42] Diego).
+3. **DLQ em tabela separada**, `webhook_dead_letter`, e não um status "failed" na própria outbox. Ela guarda o payload, o motivo da falha e o timestamp ([09:17] Larissa, [09:18] Diego).
 4. **Replay manual** via `POST /admin/webhooks/dead-letter/:id/replay`, que recoloca o evento na outbox como pendente ([09:18] Diego, [09:35] Diego).
 5. O replay exige **role ADMIN**, reaproveitando o `requireRole` existente ([09:36] Larissa), e **registra quem fez o replay** para auditoria ([09:36] Sofia).
 
@@ -25,10 +25,10 @@ Hoje o projeto não tem nenhum agendamento ou reprocessamento assíncrono. O con
 - **Descartada**: o evento ficaria pendurado para sempre se o cliente sumir ([09:15] Diego).
 
 ### 3 tentativas
-- Proposta por Bruno e **descartada**: "3 é pouco", cobre cerca de 30 minutos, e já houve indisponibilidade de 2 horas ([09:16] Bruno, Diego).
+- Proposta por Bruno e **descartada**: "3 é pouco", cobre cerca de 30 minutos, e já houve indisponibilidade de 2 horas ([09:16] Bruno, [09:16] Diego).
 
 ### DLQ como status "failed" na própria outbox
-- **Descartada**: a tabela separada deixa "mais limpa a leitura da outbox principal" e serve de evidência para debug e reprocessamento ([09:17–09:18] Larissa, Diego).
+- **Descartada**: a tabela separada deixa "mais limpa a leitura da outbox principal" e serve de evidência para debug e reprocessamento ([09:17] Larissa, [09:18] Diego).
 
 ## Consequências
 
@@ -49,7 +49,7 @@ Aceitamos uma latência de entrega de até cerca de 15 horas no pior caso, e o t
 
 - **Contagem:** "5 tentativas" com 5 intervalos significa 1 envio inicial mais 5 retries (6 chamadas) ou 5 chamadas no total?
 - **Nome × valores:** o backoff foi chamado de "exponencial" ([09:15] Diego), mas os intervalos foram fixados à mão. Haverá jitter?
-- **Janela:** Diego falou em cobrir "até 12 ou 24 horas" ([09:15]) e depois em "quase 15 horas" ([09:17]). Vale a progressão fechada em [09:17].
+- **Janela:** Diego falou em cobrir "até 12 ou 24 horas" ([09:15] Diego) e depois em "quase 15 horas" ([09:17] Diego). Vale a progressão fechada em [09:17] Larissa.
 - **O que conta como falha:** só 2xx é sucesso? Redirects 3xx são seguidos? Erros 4xx como 404 ou 410 vão direto para a DLQ ou passam pelos retries?
 - **Replay:** mantém o mesmo `event_id` (relevante para a deduplicação do [ADR-005](./ADR-005-entrega-at-least-once-com-x-event-id.md))? Zera o contador de tentativas? Falta um endpoint para **listar** a DLQ, sem o qual ninguém sabe qual `:id` reprocessar.
 - **Auditoria:** o registro de quem fez o replay vai para o log Pino ou para uma tabela? O projeto hoje não tem tabela de auditoria.
@@ -58,5 +58,5 @@ Aceitamos uma latência de entrega de até cerca de 15 horas no pior caso, e o t
 
 ## Referências
 
-- Reunião: [09:15] Diego; [09:16] Bruno, Diego; [09:17] Diego, Marcos, Larissa; [09:17–09:18] Larissa, Diego; [09:18] Diego; [09:19] Larissa; [09:35] Diego; [09:35–09:36] Larissa, Sofia; [09:42] Sofia, Diego; [09:48] Larissa.
+- Reunião: [09:15] Diego; [09:16] Bruno, [09:16] Diego; [09:17] Diego, [09:17] Marcos, [09:17] Larissa; [09:17] Larissa, [09:18] Diego; [09:18] Diego; [09:19] Larissa; [09:35] Diego; [09:35] Larissa, [09:36] Sofia; [09:42] Sofia, [09:42] Diego; [09:48] Larissa.
 - Código: `src/middlewares/auth.middleware.ts:49`; `src/modules/users/user.routes.ts:15`; `src/modules/auth/auth.routes.ts:10`; `src/modules/auth/auth.schemas.ts:7`.

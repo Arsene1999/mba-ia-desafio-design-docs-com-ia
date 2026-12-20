@@ -10,6 +10,12 @@ O prompt segue versionamento semântico:
 
 Ao alterar o prompt, suba o campo `versao` no cabeçalho de `adrs.md` e registre a mudança aqui, a mais recente no topo.
 
+## [1.4.0] - 2026-12-20
+
+### Adicionado
+
+- **Formato das citações:** um colchete `[hh:mm] Nome` por falante, sem intervalos, sem dois nomes num colchete e sem timestamp sem nome. A revisão crítica do pacote achou 91 citações imprecisas no PRD, no RFC, no FDD e nos ADRs herdadas dos agrupamentos do resumo da reunião, a mesma origem do timestamp inexistente que o Tracker detectou. Sem o formato exato, uma citação não pode ser conferida contra a transcrição.
+
 ## [1.3.0] - 2026-12-13
 
 ### Alterado

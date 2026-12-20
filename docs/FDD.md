@@ -33,18 +33,18 @@ Há duas divergências entre a reunião e o código:
 | FDD-OBJ-04 | Retry e DLQ | Seção 7; esgotado, vai para a DLQ | [ADR-004](./adrs/ADR-004-retry-com-backoff-e-dlq.md) |
 | FDD-OBJ-05 | Autenticidade | 100% dos envios com `X-Signature` válido | [ADR-006](./adrs/ADR-006-hmac-sha256-com-secret-por-endpoint.md) |
 | FDD-OBJ-06 | Deduplicação | `X-Event-Id` estável entre retries e replay | [ADR-005](./adrs/ADR-005-entrega-at-least-once-com-x-event-id.md) |
-| FDD-OBJ-07 | Replay auditado | Só ADMIN; registra quem e quando | [09:36] Larissa, Sofia |
+| FDD-OBJ-07 | Replay auditado | Só ADMIN; registra quem e quando | [09:36] Larissa, [09:36] Sofia |
 
 ## 3. Escopo e exclusões
 
 | Item | Dentro / Fora | Origem |
 |---|---|---|
-| Módulo `src/modules/webhooks`, `publishWebhookEvent`, `src/worker.ts` | Dentro | [09:27] Bruno, [09:41], [09:11] |
+| Módulo `src/modules/webhooks`, `publishWebhookEvent`, `src/worker.ts` | Dentro | [09:27] Bruno, [09:41] Bruno, [09:11] |
 | Só `order.status_changed`; criar pedido não emite evento | Dentro (proposto) | [09:43] Diego |
 | Email de falha | Fora (próxima fase) | [09:37] Larissa |
 | Rate limiting de saída | Fora (RFC-QA-01) | [09:39] Diego |
 | Dashboard; arquivamento | Fora | [09:40] Larissa; [09:08] Diego |
-| Vários workers; CRUD por role; isolamento por cliente | Fora (adiados, RFC-QA-08) | [09:13]; [09:37] Sofia |
+| Vários workers; CRUD por role; isolamento por cliente | Fora (adiados, RFC-QA-08) | [09:13] Diego; [09:37] Sofia |
 
 ## 4. Fluxos detalhados
 
@@ -60,7 +60,7 @@ sequenceDiagram
 ```
 
 1. Chamada entre `order.service.ts:167` e `:169` ([09:41] Bruno).
-2. Sem endpoint interessado, nada é inserido ([09:34]).
+2. Sem endpoint interessado, nada é inserido ([09:34] Bruno).
 3. Uma linha por evento × endpoint, `event_id` próprio, payload em snapshot (proposto, RFC-QA-07).
 4. Payload > 64KB vai para a DLQ sem rollback (proposto, RFC-RISK-06).
 5. **Falha:** outro erro de banco reverte o status ([09:40] Bruno).
@@ -124,7 +124,7 @@ Tudo sob `/api/v1` (`app.ts:67`), com JWT (`auth.middleware.ts:27`) e camelCase.
 
 ### FDD-CONTRATO-01: POST /webhooks
 - **Papel:** autenticado · **Origem:** [09:31] Marcos · **Semântica:** cria; a secret é devolvida só aqui (proposto).
-- **Request:** `customerId` no body (proposto, RFC-QA-03), `url` https ([09:23]).
+- **Request:** `customerId` no body (proposto, RFC-QA-03), `url` https ([09:23] Sofia).
 ```json
 { "customerId": "7b0e…", "url": "https://hooks.cliente.example/orders", "events": ["SHIPPED", "DELIVERED"] }
 ```
@@ -161,7 +161,7 @@ Tudo sob `/api/v1` (`app.ts:67`), com JWT (`auth.middleware.ts:27`) e camelCase.
 | 404 | `WEBHOOK_NOT_FOUND` | Id inexistente |
 
 ### FDD-CONTRATO-04: PATCH /webhooks/:id
-- **Papel:** autenticado · **Origem:** [09:33] Bruno · **Semântica:** parcial; o filtro vale para eventos futuros ([09:34]).
+- **Papel:** autenticado · **Origem:** [09:33] Bruno · **Semântica:** parcial; o filtro vale para eventos futuros ([09:34] Bruno).
 - **Request:**
 ```json
 { "events": ["PAID", "SHIPPED"], "active": false }
@@ -259,10 +259,10 @@ PKs `Char(36)` uuid (`schema.prisma:26`). Origem: R = reunião; P = proposto.
 #### webhook_outbox
 | Coluna | Tipo | Restrições | Origem |
 |---|---|---|---|
-| `id`, `event_id` | Char(36) | PK; unique | R [09:51], [09:25] |
+| `id`, `event_id` | Char(36) | PK; unique | R [09:51] Larissa, [09:25] |
 | `seq` | BigInt | unique, autoincrement | P |
 | `webhook_id`, `order_id` | Char(36) | FK cascade; sem FK | P |
-| `payload`, `status` | Json, Enum (4 estados) | snapshot; índice | R [09:52], [09:08] |
+| `payload`, `status` | Json, Enum (4 estados) | snapshot; índice | R [09:52] Larissa, [09:08] |
 | `attempts`, `next_attempt_at`, `locked_at`, `last_error`, `request_id` | Int, DateTime(3), DateTime(3)?, VarChar(500)?, VarChar(64)? | índice `(status, next_attempt_at, seq)` | P |
 | `created_at` | DateTime(3) | índice | R [09:08] |
 
@@ -271,7 +271,7 @@ PKs `Char(36)` uuid (`schema.prisma:26`). Origem: R = reunião; P = proposto.
 |---|---|---|---|
 | `id`, `event_id`, `order_id`, `webhook_id` | Char(36) | PK; —; —; FK set null | P |
 | `payload`, `reason`, `failed_at` | Json, VarChar(500), DateTime(3) | — | R [09:18] |
-| `attempts`, `replayed_at`, `replayed_by_id` | Int, DateTime(3)?, Char(36)? | FK `users` | P ([09:36]) |
+| `attempts`, `replayed_at`, `replayed_by_id` | Int, DateTime(3)?, Char(36)? | FK `users` | P ([09:36] Sofia) |
 
 #### webhook_deliveries
 | Coluna | Tipo | Restrições | Origem |
@@ -285,13 +285,13 @@ PKs `Char(36)` uuid (`schema.prisma:26`). Origem: R = reunião; P = proposto.
 | ID | Código | HTTP | Quando ocorre | Classe de erro | Origem |
 |---|---|---|---|---|---|
 | FDD-ERR-01 | `WEBHOOK_NOT_FOUND` | 404 | Webhook inexistente | `WebhookNotFoundError` (nova; `NotFoundError` fixa o código) | [09:28] Bruno |
-| FDD-ERR-02 | `WEBHOOK_INVALID_URL` | 400 | Host privado, loopback ou link-local | `BadRequestError` (`http-errors.ts:3`) | [09:28]; regra (proposto) |
-| FDD-ERR-03 | `WEBHOOK_SECRET_REQUIRED` | worker | Secret indecifrável; vai direto para a DLQ | `last_error` | [09:28]; cenário (proposto) |
+| FDD-ERR-02 | `WEBHOOK_INVALID_URL` | 400 | Host privado, loopback ou link-local | `BadRequestError` (`http-errors.ts:3`) | [09:28] Bruno; regra (proposto) |
+| FDD-ERR-03 | `WEBHOOK_SECRET_REQUIRED` | worker | Secret indecifrável; vai direto para a DLQ | `last_error` | [09:28] Bruno; cenário (proposto) |
 | FDD-ERR-04 | `WEBHOOK_CUSTOMER_NOT_FOUND` | 404 | Customer inexistente | Subclasse de `AppError` | (proposto) |
 | FDD-ERR-05 | `WEBHOOK_INVALID_EVENT_FILTER` | 400 | `events` duplicados | `BadRequestError` | (proposto) |
 | FDD-ERR-06 | `WEBHOOK_DEAD_LETTER_NOT_FOUND` | 404 | Item da DLQ inexistente | Subclasse de `AppError` | (proposto) |
 | FDD-ERR-07 | `WEBHOOK_ALREADY_REPLAYED` | 409 | Replay repetido | `ConflictError` (`http-errors.ts:33`) | (proposto) |
-| FDD-ERR-08 | `WEBHOOK_PAYLOAD_TOO_LARGE` | DLQ | Payload > 64KB | `reason` da DLQ | [09:24]; tratamento (proposto) |
+| FDD-ERR-08 | `WEBHOOK_PAYLOAD_TOO_LARGE` | DLQ | Payload > 64KB | `reason` da DLQ | [09:24] Larissa; tratamento (proposto) |
 | FDD-ERR-09 | `WEBHOOK_DELIVERY_TIMEOUT` | worker | Sem resposta em 10s | `last_error` → retry | [09:42] |
 | FDD-ERR-10 | `WEBHOOK_DELIVERY_HTTP_ERROR` | worker | Resposta não-2xx | `last_error` → retry | (proposto) |
 | FDD-ERR-11 | `WEBHOOK_DELIVERY_NETWORK_ERROR` | worker | DNS, conexão ou TLS | `last_error` → retry | (proposto) |
@@ -311,7 +311,7 @@ As subclasses novas ficam em `src/modules/webhooks/webhook.errors.ts`.
 | Worker único | `GET_LOCK('webhook-worker', 0)` | (proposto, RFC-QA-02) |
 | Payload máximo | 64 KB | [ADR-007](./adrs/ADR-007-contrato-do-evento-payload-e-headers.md) |
 
-- **Fallback:** DLQ e replay manual; o email de falha está fora do escopo ([09:37]).
+- **Fallback:** DLQ e replay manual; o email de falha está fora do escopo ([09:37] Larissa).
 - **Recuperação:** `PROCESSING` com lease vencido volta a ser elegível.
 - **Graceful shutdown:** para de reivindicar, termina o lote, libera o lock e faz `$disconnect()`.
 - **Isolamento:** `try/catch` por linha; o loop nunca cai.
@@ -335,7 +335,7 @@ Todas (proposto): emitidas como eventos de log, mais o snapshot `webhook_worker_
 |---|---|---|
 | `webhook_delivery_succeeded` / `_failed` (proposto) | info / warn | `eventId`, `webhookId`, `orderId`, `attempt` |
 | `webhook_dead_lettered` (proposto) | error | `eventId`, `reason` |
-| `webhook_dead_letter_replayed` | info | `replayedById` ([09:36]) |
+| `webhook_dead_letter_replayed` | info | `replayedById` ([09:36] Sofia) |
 
 Nunca logar a secret nem a assinatura: acrescentar `*.secret*` e `*.signature` aos `redactPaths` (`logger/index.ts:4-11`).
 

@@ -15,14 +15,14 @@ Entre a mudança de status e o envio, que pode levar horas por causa do retry ([
 
 1. **Payload JSON** com `event_id`, `event_type` ("tipo `order.status_changed`"), `timestamp` ISO 8601, `order_id`, `order_number`, `from_status`, `to_status`, `customer_id` e os campos básicos do pedido, "tipo `total_cents`" ([09:43] Diego).
 2. **Sem os itens do pedido**, para não inflar. Quem quiser detalhes consulta `GET /orders/:id` ([09:43] Diego; [09:44] Bruno: "mantém payload enxuto").
-3. O payload é **renderizado na inserção na outbox (snapshot)**, e não reconstruído no envio. Larissa: "Se o pedido mudar depois, o evento ainda reflete o estado de quando o status mudou." ([09:51–09:52] Larissa, Diego, Bruno).
+3. O payload é **renderizado na inserção na outbox (snapshot)**, e não reconstruído no envio. Larissa: "Se o pedido mudar depois, o evento ainda reflete o estado de quando o status mudou." ([09:51] Bruno, [09:52] Larissa, [09:52] Diego).
 4. **Headers:**
    - `X-Event-Id`: o UUID do evento ([ADR-005](./ADR-005-entrega-at-least-once-com-x-event-id.md));
    - `X-Signature`: o HMAC ([ADR-006](./ADR-006-hmac-sha256-com-secret-por-endpoint.md));
    - `X-Timestamp`: o momento do envio;
-   - `X-Webhook-Id`: o id do endpoint, para clientes com vários cadastros ([09:44–09:45] Sofia, Diego);
+   - `X-Webhook-Id`: o id do endpoint, para clientes com vários cadastros ([09:44] Sofia, [09:45] Diego);
    - `Content-Type: application/json` ([09:44] Diego).
-5. **Limite de 64KB** no payload. Acima disso, gera erro em vez de truncar ([09:23] Sofia, [09:24] Diego, Larissa). Larissa classificou como requisito não funcional.
+5. **Limite de 64KB** no payload. Acima disso, gera erro em vez de truncar ([09:23] Sofia, [09:24] Diego, [09:24] Larissa). Larissa classificou como requisito não funcional.
 
 ## Alternativas Consideradas
 
@@ -63,5 +63,5 @@ Aceitamos armazenar um snapshot do payload por evento e exigir uma consulta extr
 
 ## Referências
 
-- Reunião: [09:23] Sofia; [09:24] Diego, Larissa; [09:43] Diego; [09:44] Bruno, Diego; [09:44–09:45] Sofia, Diego; [09:51–09:52] Bruno, Larissa, Diego.
+- Reunião: [09:23] Sofia; [09:24] Diego, [09:24] Larissa; [09:43] Diego; [09:44] Bruno, [09:44] Diego; [09:44] Sofia, [09:45] Diego; [09:51] Bruno, [09:52] Larissa, [09:52] Diego.
 - Código: `prisma/schema.prisma:74-93` (modelo `Order`).

@@ -45,5 +45,5 @@ Aceitamos um teto de vazão (um worker) e uma ordem garantida só por pedido em 
 
 ## Referências
 
-- Reunião: [09:12] Larissa, Diego; [09:13] Diego, Larissa; [09:14] Marcos.
+- Reunião: [09:12] Larissa, [09:12] Diego; [09:13] Diego, [09:13] Larissa; [09:14] Marcos.
 - Código: `src/modules/orders/order.status.ts:4-9`; `prisma/schema.prisma:84`.
