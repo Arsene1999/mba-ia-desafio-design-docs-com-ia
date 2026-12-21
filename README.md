@@ -17,7 +17,7 @@ A regra central é que nada pode ser inventado: toda decisão, requisito ou rest
 
 **Ordem de produção** (a sugerida pelo enunciado):
 
-1. **Exploração inicial:** diagnóstico técnico do código × reunião e um **resumo filtrado da transcrição** ([`explorer.md`](docs/prompts/first_interactions/explorer.md)).
+1. **Exploração inicial:** diagnóstico técnico do código × reunião e um **resumo filtrado da transcrição** (`explorer.md`).
 2. **ADRs:** as 8 decisões, antes de tudo, porque são o esqueleto do resto.
 3. **RFC:** a proposta de arquitetura em cima dos ADRs, com as alternativas descartadas e as questões em aberto.
 4. **FDD:** o desenho de implementação em cima de ADRs e RFC.
@@ -36,9 +36,9 @@ A regra central é que nada pode ser inventado: toda decisão, requisito ou rest
 
 ## Prompts customizados
 
-Os prompts completos estão em [`docs/prompts/`](docs/prompts/). Abaixo, três trechos representativos, condensados para caber aqui (o texto integral está nos links).
+Os prompts completos estão em `docs/prompts/`. Abaixo, três trechos representativos, condensados para caber aqui (o texto integral está nos links).
 
-### 1. Exploração inicial e resumo da transcrição ([`explorer.md`](docs/prompts/first_interactions/explorer.md))
+### 1. Exploração inicial e resumo da transcrição (`explorer.md`)
 
 O primeiro prompt já separa o que entra do que não entra, e cria a fonte filtrada que todos os outros usam.
 
@@ -63,7 +63,7 @@ Regras do resumo:
   Não invente, não interprete e não complete o que ficou vago.
 ```
 
-### 2. Regras de densidade do FDD ([`fdd.md`](docs/prompts/fdd/fdd.md), v1.3.0)
+### 2. Regras de densidade do FDD (`fdd.md`, v1.3.0)
 
 Escritas depois que a primeira versão do FDD saiu com cerca de 6.700 palavras.
 
@@ -89,7 +89,7 @@ Escritas depois que a primeira versão do FDD saiu com cerca de 6.700 palavras.
   a divergência em 1 linha.
 ```
 
-### 3. Regras de formato do Tracker ([`tracker.md`](docs/prompts/tracker/tracker.md), v1.2.0)
+### 3. Regras de formato do Tracker (`tracker.md`, v1.2.0)
 
 O Tracker é a defesa contra alucinação, então o prompt obriga a provar cada origem.
 
@@ -126,7 +126,7 @@ Foram **22 versões de prompt em 5 prompts** (ADRs 7, RFC 5, FDD 4, PRD 3, Track
 
 Depois da checklist, que passou inteira, fiz três ciclos de revisão crítica em todos os arquivos, porque o PRD tinha sido gerado uma única vez:
 
-9. **Ciclo 1: citações e riscos rasos.** Achei 91 citações imprecisas no PRD, no RFC, no FDD e nos ADRs: intervalos (`[hh:mm–hh:mm]`), dois nomes num colchete e timestamps sem nome, herdados dos agrupamentos do resumo. Era o mesmo padrão que tinha gerado o timestamp inexistente da iteração 6. Normalizei todas para um `[hh:mm] Nome` por falante e pus a regra nos prompts. No PRD, quatro riscos tinham "Ver RFC-RISK-NN" como mitigação, efeito da regra "reaproveitar por ID, sem reescrever". Os requisitos não funcionais descreviam o mecanismo (worker, intervalo de leitura) em vez do que o cliente observa. A contagem `wc -w` incluía cerca de 600 pipes de tabela, e foi essa métrica inflada que forçou o corte da iteração 8.
+ 9. **Ciclo 1: citações e riscos rasos.** Achei 91 citações imprecisas no PRD, no RFC, no FDD e nos ADRs: intervalos (`[hh:mm–hh:mm]`), dois nomes num colchete e timestamps sem nome, herdados dos agrupamentos do resumo. Era o mesmo padrão que tinha gerado o timestamp inexistente da iteração 6. Normalizei todas para um `[hh:mm] Nome` por falante e pus a regra nos prompts. No PRD, quatro riscos tinham "Ver RFC-RISK-NN" como mitigação, efeito da regra "reaproveitar por ID, sem reescrever". Os requisitos não funcionais descreviam o mecanismo (worker, intervalo de leitura) em vez do que o cliente observa. A contagem `wc -w` incluía cerca de 600 pipes de tabela, e foi essa métrica inflada que forçou o corte da iteração 8.
 10. **Ciclo 2: documentos desatualizados entre si.** O RFC mandava "definir no FDD" coisas que o FDD já propunha, e os ADRs listavam como abertas questões que o FDD já respondia. Várias origens eram "lacuna do diagnóstico", que não é a transcrição nem o código. Atualizei as mitigações do RFC, fechei cada ADR com uma linha de encaminhamento para as propostas do FDD e troquei as lacunas pelas duas falas que as produzem.
 11. **Ciclo 3: Tracker × documentos.** Uma checagem cruzada mostrou linhas em que o Tracker citava timestamps e o documento citava outra coisa: o Tracker tinha resolvido a origem sozinho. Alinhei as duas pontas, dei IDs (`PRD-VAL-NN`) à estratégia de testes do PRD para ela entrar na cobertura e pus a regra de coerência no prompt do Tracker (v1.2.0).
 
@@ -134,11 +134,11 @@ Depois da checklist, que passou inteira, fiz três ciclos de revisão crítica e
 
 **Ordem sugerida de leitura:**
 
-1. [`docs/PRD.md`](docs/PRD.md): por que e o quê (problema, público, objetivos, escopo, requisitos).
-2. [`docs/RFC.md`](docs/RFC.md): a proposta de arquitetura, as alternativas descartadas e as questões em aberto.
-3. [`docs/adrs/`](docs/adrs/): uma decisão por arquivo, de [ADR-001](docs/adrs/ADR-001-outbox-no-mysql.md) a [ADR-008](docs/adrs/ADR-008-reuso-dos-padroes-do-projeto.md).
-4. [`docs/FDD.md`](docs/FDD.md): como construir (fluxos, contratos, erros `WEBHOOK_*`, resiliência, observabilidade e integração com o código).
-5. [`docs/TRACKER.md`](docs/TRACKER.md): a origem de cada item dos documentos acima.
+1. `docs/PRD.md`: por que e o quê (problema, público, objetivos, escopo, requisitos).
+2. `docs/RFC.md`: a proposta de arquitetura, as alternativas descartadas e as questões em aberto.
+3. `docs/adrs/`: uma decisão por arquivo, de ADR-001 a ADR-008.
+4. `docs/FDD.md`: como construir (fluxos, contratos, erros `WEBHOOK_*`, resiliência, observabilidade e integração com o código).
+5. `docs/TRACKER.md`: a origem de cada item dos documentos acima.
 
 **Estrutura:**
 
